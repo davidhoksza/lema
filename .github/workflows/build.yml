@@ -78,7 +78,7 @@ jobs:
           path: obrazky
           if-no-files-found: ignore
 
-  # Značka v1.2.3: podepsané APK se přiloží k připravenému konceptu vydání (docs/vydani.md)
+  # Značka v1.2.3: podepsané APK se přiloží k vydání, které založil David (docs/vydani.md)
   vydani:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [testy, android]

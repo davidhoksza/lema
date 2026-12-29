@@ -68,7 +68,9 @@ class Bridge(private val activity: MainActivity) {
                 c.setRequestProperty("User-Agent", "LEMA")
                 try {
                     if (c.responseCode == 200) {
-                        JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getString("tag_name")
+                        // vydání bez APK se teprve sestavuje, nabídne se až příště
+                        JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+                            .takeIf { it.getJSONArray("assets").length() > 0 }?.getString("tag_name")
                     } else null
                 } finally {
                     c.disconnect()
