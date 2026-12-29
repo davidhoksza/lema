@@ -1,4 +1,5 @@
 import {P0,LN,at,PET,BOW,star5,LIGHT,DARK} from './shared.mjs';
+import {X,things} from './things.mjs';
 
 // Vichra's headbands, scarves, gloves and blades
 const band=(c,p,x='')=>P0('M122 126Q200 92 280 126L278 148Q200 112 124 148z',c)+(p?P0('M180 104h40v20h-40z',p):'')+x;
@@ -15,11 +16,13 @@ const figure=`<defs><clipPath id="el"><path d="M146 176Q164 158 190 178Q188 204 
 <ellipse cx="200" cy="550" rx="120" ry="12" fill="#0005"/>
 <g stroke="#17121f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 
+<g class="a-kr"></g><g class="a-pr"></g>
 <g class="vtail"><path d="M160 84C110 40 62 74 50 138C38 200 62 232 30 300C58 296 70 282 78 262C80 300 66 326 50 350C92 338 112 300 112 256C122 276 122 290 116 312C146 276 140 214 134 176C130 140 140 112 166 104z" fill="var(--h)"/><path d="M30 300C58 296 70 282 78 262Q62 268 46 258Q42 280 30 300zM50 350C92 338 112 300 112 256Q96 280 78 278Q78 322 50 350z" fill="var(--tip)" stroke-width="3"/><path d="M118 86C84 92 74 130 76 170M128 118C108 140 106 180 110 214" fill="none" stroke="var(--h2)" stroke-width="7"/></g>
 
 <path d="M160 380L156 470H192L200 400L210 470H246L240 380z" fill="#4a4258"/>
 <path d="M152 462H195V526Q198 548 192 552H132Q130 532 152 522z" fill="var(--coat2)"/><path d="M207 462H250V522Q272 532 270 552H210Q204 548 207 526z" fill="var(--coat2)"/><path d="M152 476H195M207 476H250M152 496H195M207 496H250" stroke="var(--lin)" stroke-width="6"/>
 
+<g class="a-bt"></g>
 <g class="skirt"><path d="M150 360C130 410 104 450 84 494L118 486L126 508L160 470Q178 420 180 372z" fill="var(--coat)"/><path d="M250 360C270 410 296 446 322 484L288 482L282 508L244 470Q224 420 220 372z" fill="var(--coat)"/><path d="M160 470Q178 420 180 372L170 372Q160 430 126 508zM244 470Q224 420 220 372L230 372Q242 430 282 508z" fill="var(--lin)" stroke-width="3"/></g>
 <g class="up"><g class="a-fal"></g>
 
@@ -30,7 +33,8 @@ const figure=`<defs><clipPath id="el"><path d="M146 176Q164 158 190 178Q188 204 
 <path d="M146 372H254V392H146z" fill="var(--lin)"/><path d="M188 368h24v28h-24z" fill="var(--bl)"/>
 
 <path d="M186 238H214V276Q200 290 186 276z" fill="#dfa684"/><path d="M150 282L176 244L198 286L168 304zM250 282L224 244L202 286L232 304z" fill="var(--lin)"/>
-<g class="a-sc"></g><g class="acc a-cape"><path d="M146 282Q118 286 112 316L140 326Q150 306 166 300zM252 282Q280 288 288 316L262 328Q252 308 236 300z" fill="#ffd23b"/></g>
+<g class="a-op"></g><g class="a-am"></g><g class="a-sc"></g><g class="acc a-cape"><path d="M146 282Q118 286 112 316L140 326Q150 306 166 300zM252 282Q280 288 288 316L262 328Q252 308 236 300z" fill="#ffd23b"/></g>
+<g class="a-ct"></g>
 <g class="sword"><g class="bolt" fill="none" stroke="var(--bl2)" stroke-width="5"><path d="M352 250l22-22-14-6 24-30M290 190l-16-18 12-8-18-24M366 130l18-10-6-12 16-16"/></g>
 <path d="M286 300L306 80Q318 38 350 12Q354 60 340 100L312 302z" fill="var(--bl)"/><path d="M302 300L322 90Q330 50 350 12Q354 60 340 100L312 302z" fill="var(--bl2)" stroke="none"/><path d="M286 300L306 80Q318 38 350 12Q354 60 340 100L312 302z" fill="none"/>
 <path d="M258 296Q296 318 340 302Q344 286 330 280Q300 300 270 280Q254 282 258 296z" fill="var(--tip)"/><path d="M286 308L280 372L302 374L308 310z" fill="var(--coat2)"/><path d="M285 324l22 8M283 342l22 8M281 358l22 8" stroke="var(--lin)" stroke-width="4"/><circle cx="290" cy="382" r="10" fill="var(--bl)"/><g class="a-sw"></g></g>
@@ -62,10 +66,17 @@ const kinds=[
 {k:'fal',en:{"n": "Animals", "a": "an animal", "v": ["Falcon", "Parrot", "Tiger", "Fox", "Owl", "Little dragon"]},n:'Zvířata',a:'zvířátko',b:'26 226 118 134',v:[['Sokol',`<path d="M70 344Q50 316 62 290Q74 268 96 276Q116 284 118 310Q120 336 104 352L84 380L82 354z" fill="#8a5a36"/><path d="M84 300Q104 300 104 322Q102 342 88 350Q76 330 84 300z" fill="#f3e4cc" stroke-width="3"/><path d="M62 290Q48 290 46 302L62 304z" fill="#ffc043" stroke-width="4"/><circle cx="76" cy="290" r="4" fill="#17121f" stroke="none"/>`],pet('Papoušek','parrot'),pet('Tygr','tiger'),pet('Liška','fox'),pet('Sova','owl'),pet('Dráček','dragon')]},
 {k:'sw',en:{"n": "Swords", "a": "a sword", "v": ["Fire", "Ice", "Pink crystal", "Forest", "Gold", "Rainbow"]},n:'Meče',a:'meč',b:'140 85 330 150',rot:'rotate(62 305 160)',v:[['Ohnivý',blade('#ff7a2e','#ffd23b','#a8243a','',FL)],['Ledový',blade('#8fd6ff','#fff','#2f6fd6',LN('M318 120l12 12M312 170l12 12M308 220l12 12','#2f6fd6',4))],['Růžový krystal',blade('#ff8fc4','#ffd9ec','#8a4fc4',LN('M308 110l26 20M304 160l26 20M299 210l26 20','#c94f94',3))],['Lesní',blade('#48b56a','#c9f2a8','#8a5a36',LN('M306 300Q330 240 312 180Q306 130 334 70','#28783f',4))],['Zlatý',blade('#ffc043','#fff3b8','#2f6fd6',star5(320,130,13))],
  ['Duhový',blade('#8a4fc4','#8a4fc4','#ffd23b',['#e23c3c','#ffb52e','#48b56a','#2f86e0'].map((c,i)=>P0(`M${(286+(i+.0)*5.5+2).toFixed(1)} 298L${(307+i*6).toFixed(1)} 96L${(313+i*6).toFixed(1)} 90L${(293+i*5).toFixed(1)} 298z`,c,'stroke="none"')).join(''))]]}];
+kinds.push(
+things('op',X.op,'-64 -30 128 66',['translate(200 380) scale(1.03)'],['Opasky','opasek','Rudý','Modrý','Zelený','Kožený','S krystalem','Duhový'],['Belts','a belt','Crimson','Blue','Green','Leather','With a crystal','Rainbow']),
+things('bt',X.bo,'-56 -44 108 80',['translate(166 520) scale(-.98 .98)','translate(232 520) scale(.98)'],['Boty','boty','Rudé','Modré','Zlaté','Lesní','Z hvězdné oceli','Okřídlené'],['Boots','boots','Crimson','Blue','Gold','Forest','Star steel','Winged']),
+things('am',X.am,'-44 -54 88 104',['translate(200 318) scale(.6)'],['Amulety','amulet','Kapka','Půlměsíc','List','Srdce','Dračí oko','Sluneční kámen'],['Amulets','an amulet','Drop','Crescent','Leaf','Heart','Dragon eye','Sunstone']),
+things('ct',X.ct,'-54 -60 108 120',['translate(108 364) rotate(-8) scale(.98)'],['Štíty','štít','Dřevěný','Modrý s hvězdou','Lesní','S bleskem','Ledový','Zlatý'],['Shields','a shield','Wooden','Blue with a star','Forest','With lightning','Ice','Gold']),
+things('pr',X.pr,'-14 -108 112 100',['translate(322 268) rotate(9) scale(1.2)'],['Prapory','prapor','Hvězda','Srdce','Kruh','Blesk','Zlatý','Duhový'],['Banners','a banner','Star','Heart','Circle','Lightning','Gold','Rainbow']),
+things('kr',X.kr,'-116 -98 232 160',['translate(200 330) scale(1.5)'],['Křídla','křídla','Motýlí','Bílá','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','White','Bat','Dragon','Fire','Rainbow']));
 
 const storm={h:'#14606a',h2:'#2f9aa0',tip:'#f58b3c',coat:'#2d2838',coat2:'#1d1926',lin:'#f58b3c',eye:'#ff9d2e',bl:'#7ff0e6',bl2:'#d9fffb'};
 export default {
-id:'vichra',version:1,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
+id:'vichra',version:2,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
 name:{cs:'Vichra',en:'Vichra'},
 forms:{cs:{acc:'Vichru',ins:'Vichrou'}},
 about:{cs:'Drsná šermířka, cesta ke strážní věži',en:'A tough swordswoman on the way to the watchtower'},

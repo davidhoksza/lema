@@ -1,4 +1,5 @@
 import {P0,LN,at,cub,PET,star5,LIGHT,DARK} from './shared.mjs';
+import {X,S,L,K,RB,cir,starP,spots,heart as heartP,things} from './things.mjs';
 
 // Micka's bows, collars, socks, friends and sky
 const bow=(a,b,x='')=>P0('M206 44Q170 14 164 36Q160 62 206 44zM206 44Q236 8 246 30Q254 58 206 44z',a)+P0('M196 36Q206 28 216 36Q220 48 210 54Q198 54 196 36z',b)+x;
@@ -21,6 +22,7 @@ const flake=(x,y,q)=>{let d='';for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.c
 const figure=`<defs><clipPath id="hc"><path d="M80 108C80 62 112 44 150 44S220 62 220 108C220 152 190 172 150 172S80 152 80 108z"/></clipPath><clipPath id="bc"><path d="M108 160C80 200 68 250 84 282H216C232 250 220 200 192 160z"/></clipPath></defs>
 <ellipse cx="150" cy="286" rx="104" ry="11" fill="#0003"/>
 <g class="all"><g class="breath" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g class="a-ku"></g><g class="a-kr"></g><g class="a-um"></g>
 <g class="tail"><path d="M206 278C262 284 286 236 262 194C250 172 268 156 276 166C284 176 296 164 288 150C272 126 232 146 238 190C244 226 236 246 204 250z" fill="#8c97ab"/><path d="M262 194C250 172 268 156 276 166C284 176 296 164 288 150C276 132 250 140 241 164Q254 166 250 178z" fill="#fff6ea"/><path d="M246 214l22-4M240 236l24 6" fill="none" stroke="#626d82"/></g>
 <path class="acc a-cape" d="M112 166C66 196 44 244 34 284Q66 270 92 284H212Q240 270 268 284C256 240 232 194 188 166z" fill="#c9447e"/>
 <path d="M108 160C80 200 68 250 84 282H216C232 250 220 200 192 160z" fill="#8c97ab"/>
@@ -43,8 +45,8 @@ const figure=`<defs><clipPath id="hc"><path d="M80 108C80 62 112 44 150 44S220 6
 <path class="shut" d="M150 134V141M130 140Q139 153 150 141Q161 153 170 140" fill="none"/>
 <g class="open"><path d="M130 140Q150 149 170 140Q169 166 150 166T130 140z" fill="#7c1b1b"/><path d="M139 156Q150 148 161 156Q158 166 150 166T139 156z" fill="#ff8a8a" stroke="none"/></g>
 <path d="M140 124Q150 119 160 124Q158 133 150 135Q142 133 140 124z" fill="#ff8fa8" stroke-width="4"/>
-<g class="a-bow"></g>
-</g></g></g><g class="a-fr" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></g>`;
+<g class="a-gl"></g><g class="a-kv"></g><g class="a-bow"></g>
+</g></g></g><g class="a-fr" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></g><g class="a-to"></g>`;
 
 const kinds=[
 {k:'bow',n:'Mašle',a:'mašli',b:'150 0 108 72',en:{n:'Bows',a:'a bow',v:['Red','Blue striped','Yellow with dots','Purple with a star','Green','Pink with a heart']},v:[['Červená',bow('#e23c3c','#a8241d')],['Modrá s pruhy',bow('#2f86e0','#1f62ad',LN(bS,'#fff'))],['Žlutá s puntíky',bow('#ffd23b','#d79a00',LN(bD,'#d8342b',8))],['Fialová s hvězdou',bow('#8a4fc4','#673699',star5(206,44,14))],['Zelená',bow('#48b56a','#2c8a4a',LN(bS,'#d8f3a8'))],['Růžová se srdíčkem',bow('#ff8fb3','#c92f5b',P0('M206 60Q186 46 192 36Q200 28 206 38Q212 28 220 36Q226 46 206 60z','#e23c3c','stroke-width="3"'))]]},
@@ -59,8 +61,29 @@ const kinds=[
  ['Vločky',flake(252,304,40)+flake(338,276,32)+flake(384,356,38)],
  ['Vzducholoď',P0('M286 366H350L340 396H296z','#a86a35')+LN('M290 366L280 344M346 366L356 344','#2a1c14',4)+P0('M392 312L430 282V342z','#6b3fb5')+'<ellipse cx="312" cy="306" rx="100" ry="46" fill="#ff8fb3"/>'+LN('M218 292Q312 268 406 292M218 320Q312 344 406 320','#fff',7)]]}];
 
+// for multiplication and division: cushions, glasses, cat toys and parasols
+const cushion=v=>{const[c,b]=[['#d23a50','#f2c230'],['#2f6fc0','#ffffff'],['#3b8a4c','#f6ead2'],['#ef7fb4','#fff0f6'],['#7a48b0','#f2c230'],['#7a48b0','#f2c230']][v],tassel=x=>[0,1].map(i=>S(cir(x,i*18-9,7),b,{w:3.5})).join('');
+ return tassel(-112)+tassel(112)+S([[-108,-14,1],[-50,-22],[0,-24],[50,-22],[108,-14,1],[114,2],[108,18,1],[50,24],[0,25],[-50,24],[-108,18,1],[-114,2]],c,{in:v===2?spots([[-80,0],[-40,8],[0,14],[40,8],[80,0]],b,6):v===3?[-70,0,70].map(x=>[heartP(x,10,9),b]):v===4?[-76,-26,26,76].map(x=>[starP(x,10,10),b]):[],
+ ln:v===1?[-90,-60,-30,0,30,60,90].map(x=>[[[x,-26],[x,28]],8,2,b]):v===5?RB.map((k,i)=>[[[-116,-18+i*8],[0,-22+i*9],[116,-18+i*8]],9,2,k]):v===0?[[[[-110,8],[0,14],[110,8]],4,2,b]]:[],sh:[[[-116,10],[0,17],[116,10],[116,30],[-116,30]]],w:5})};
+const lens=v=>{const[f,c]=[['#2a1c14','#8fe0ff66'],['#c92f5b','#ff8fb399'],['#1f6f8f','#2a1c14cc'],['#4c9e46','#d8f3a899'],['#c98a12','#ffe06699'],['#7a48b0','']][v],
+ one=x=>{const P=v===1?heartP(x,106,25):v===3?K([[x-23,86],[x+23,86],[x+23,124],[x-23,124]]):v===4?starP(x,106,31):cir(x,104,24),d=S(P,v===5?(x<150?'#ff8fb388':'#7fd0ff88'):c,{w:0})+L([...P,P[0],P[1]],5.5,2,f);return d+L([[x-12,94],[x-4,88]],4,1,'#ffffff')};
+ return one(117)+one(183)+L([[140,102],[150,97],[160,102]],5.5,2,f)};
+const toy=v=>{if(v===0||v===5){const c=v?'#f2c230':'#d23a50',d=v?'#c98a12':'#96201a';return L([[18,34],[40,46],[60,38],[72,48]],6,1,d)+S(cir(0,12,34),c,{ln:[[[[-30,0],[0,-10],[32,8]],4,2,d],[[[-34,14],[0,4],[30,24]],4,2,d],[[[-26,34],[-8,8],[0,-26]],4,2,d],[[[-6,48],[12,16],[14,-18]],4,2,d]],sh:[[[-38,16],[-8,38],[30,34],[0,56],[-36,44]]],w:5})+(v?S(starP(-22,-24,12),'#fff6e0',{w:3}):'')}
+ if(v===1)return L([[34,30],[54,26],[66,36]],5,1,'#b07a88')+S([[-44,28,1],[-22,4],[8,-4],[36,14],[38,38],[0,44],[-32,42]],'#b9bfcc',{sh:[[[-44,34],[0,34],[40,28],[40,50],[-40,50]]],w:5})+S(cir(-8,2,12),'#ffb3c4',{w:4})+S(cir(-28,22,3.5),'#17121f',{w:0})+S(cir(-44,28,4.5),'#ff8fa8',{w:3});
+ if(v===2||v===4){const c=v===2?'#4aa8e8':'#f2b42c';return S(K([[22,14],[52,-10],[46,16],[52,42]]),c,{w:5})+S([[-50,16,1],[-26,-8],[6,-10],[32,14],[6,38],[-26,38]],c,{ln:[[[[-22,-4],[-14,16],[-22,34]],3,2],[[[2,-6],[10,14],[2,34]],3,2]],hi:[[[-20,-4],[0,-6],[8,2],[-14,4]]],w:5})+S(cir(-34,10,4),'#17121f',{w:0})+(v===4?S(starP(14,-28,10),'#fff6a8',{w:3}):'')}
+ return L([[-40,46],[8,-8]],7,2)+L([[-39,45],[7,-7]],3.5,2,'#a86d3a')+S([[4,-4],[2,-30],[24,-52],[46,-54,1],[44,-30],[24,-8]],'#48c0b4',{ln:[[[[4,-4],[40,-48]],3,2]],w:4.5})+S([[4,-4],[24,-6],[46,8],[52,28,1],[28,24],[8,10]],'#ef7fb4',{ln:[[[[4,-4],[46,24]],3,2]],w:4.5})};
+const parasol=v=>{const[c,b]=[['#d23a50','#fff6e0'],['#2f6fc0','#a9dcf6'],['#f2c230','#ef7f2d'],['#48a85a','#f2c230'],['#24305c','#f2c230'],['#7a48b0','']][v],T=[[-72,-20,1],[-62,-58],[-30,-88],[0,-96],[30,-88],[62,-58],[72,-20,1],[48,-30],[24,-20,1],[0,-30],[-24,-20,1],[-48,-30]];
+ return L([[0,-96],[0,84]],8,2)+L([[0,-94],[0,82]],4,2,'#a86d3a')+S(T,c,{in:v===5?[]:v===4?[[starP(-34,-54,11),b],[starP(2,-66,12),b],[starP(38,-50,11),b]]:v===3?spots([[-46,-46],[-18,-66],[6,-42],[34,-66],[50,-42],[-22,-38]],b,7):[[[[-24,-18,1],[-20,-60],[0,-98,1],[20,-60],[24,-18,1]],b]],ln:(v===5?RB.map((k,i)=>[[[-60+i*24,-14],[0,-98]],20,1,k]):[]).concat([[[[-24,-20],[-18,-62],[0,-96]],3,2],[[[24,-20],[18,-62],[0,-96]],3,2]]),sh:[[[-76,-14],[-50,-40],[0,-36],[60,-40],[76,-14]]],w:5.5})+S(cir(0,-100,5),'#f2c230',{w:3})};
+kinds.push(
+things('ku',cushion,'-126 -34 252 66',['translate(150 282)'],['Polštářky','polštářek','Červený','Modrý s pruhy','Zelený s puntíky','Růžový se srdíčky','Hvězdný','Duhový'],['Cushions','a cushion','Red','Blue striped','Green with dots','Pink with hearts','Starry','Rainbow']),
+things('gl',lens,'82 66 136 76',undefined,['Brýle','brýle','Kulaté','Srdíčka','Sluneční','Hranaté','Zlaté hvězdy','Dvoubarevné'],['Glasses','a pair of glasses','Round','Hearts','Sunglasses','Square','Gold stars','Two colours']),
+things('to',toy,'-58 -60 134 116',['translate(262 262) scale(.62)'],['Hračky','hračku','Klubíčko','Myška','Rybka','Pírka na tyčce','Zlatá rybka','Zlaté klubíčko'],['Toys','a toy','Ball of yarn','Mouse','Fish','Feathers on a stick','Goldfish','Golden yarn']),
+things('kv',X.kv,'-50 -50 100 100',['translate(92 52) scale(.52)'],['Květiny','květinu','Kopretina','Růže','Slunečnice','Čtyřlístek','Ledová vločka','Zlatá hvězda'],['Flowers','a flower','Daisy','Rose','Sunflower','Four-leaf clover','Snowflake','Gold star']),
+things('um',parasol,'-80 -110 160 200',['translate(232 128) rotate(24) scale(1.05)'],['Slunečníky','slunečník','Červený','Modrý','Žlutý','Zelený s puntíky','Noční obloha','Duhový'],['Parasols','a parasol','Red','Blue','Yellow','Green with dots','Night sky','Rainbow']),
+things('kr',X.kr,'-116 -98 232 160',['translate(150 214) scale(1.22)'],['Křídla','křídla','Motýlí','Andělská','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','Angel','Bat','Dragon','Fire','Rainbow']));
+
 export default {
-id:'micka',version:1,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+id:'micka',version:2,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
 name:{cs:'Micka',en:'Micka'},
 forms:{cs:{acc:'Micku',ins:'Mickou'}},
 about:{cs:'Mazaná kočka, cesta k pelíšku',en:'A clever cat on the way to her basket'},
