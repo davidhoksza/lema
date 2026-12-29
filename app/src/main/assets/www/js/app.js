@@ -61,8 +61,10 @@ function map(){const p=pack(),cur=front();
 const strips=()=>`${title()}<div class="strips">${mode().levels.map((e,i)=>{const s=state(i);return`<button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}"><span><b>${t('lv',{n:i+1})}</b>${lvName(i)}</span><i>${s==='locked'?LOCK:e}</i>${i===levels()-1?goalIcon():''}<small>${s==='open'?'':t('lv.'+s)}</small></button>`}).join('')}</div>`;
 
 /* ---- items ---- */
-const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!avail(k)||w.stars<5);
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}><svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):avail(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+/* items cost stars only in the wardrobe, the end of a round offers just the gift; what the child cannot take now stays a secret */
+const canBuy=k=>S.scr==='shop'&&avail(k);
+const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!canBuy(k)||w.stars<5);
+return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t('shop.secret')}</b>`:`<svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):canBuy(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 const closet=()=>{const k=kinds()[S.kind],g=W().gifts[k.id],n=lvOf(k)+1;return`<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${kinds().map((x,j)=>`<button data-kind="${j}" aria-pressed="${j===S.kind}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${W().gifts[x.id]?' <u>'+W().gifts[x.id]+'</u>':''}</button>`).join('')}</div><p class="mute">${g?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n})}</p>${wares(k)}`};
 
 /* ---- screen parts ---- */
@@ -95,7 +97,7 @@ pin:()=>`${bar(t('menu.parents'))}<p>${S.msg||t('pin.enter')}</p>${pips()}${keyp
 kids:()=>`${Object.keys(doc.profiles).length>1&&!S.prev?`<h1 style="margin-bottom:14px">${t('kids.title')}</h1>`:bar(t('kids.title'))}<div class="list">${Object.entries(doc.profiles).map(([id,p])=>`<button class="big ${id===doc.current?'':'y'}" data-kid="${id}">${esc(p.name)}</button>`).join('')}</div>`,
 menu:()=>`${bar(t('menu.title'),'home')}<div class="list">${[['stats'],['look'],['kids'],['parents']].map(([k])=>`<button class="big y" data-go="${k}">${t('menu.'+k)}${k==='parents'&&update?` <u>${t('menu.update')}</u>`:''}</button>`).join('')}</div>`,
 stats,
-home:()=>`${kid().look==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<div class="row"><button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button><button class="big y" data-act="demo">${t('home.demo')}</button></div>`,
+home:()=>`${kid().look==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>`,
 who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length>2?'c3':''}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===M().avatar}"><svg viewBox="${p.box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${M().avatar?`<button class="big" data-act="back">${t('back')}</button>`:''}`,
 look:()=>{const q='<text x="50" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="',k=(c,y)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i%3*25}" y="${y+(i>2?14:0)}" width="22" height="11" rx="4" fill="${c}"/>`).join(''),L=kid().look;
 return`<h1>${t('look.title')}</h1><h2 style="margin-top:12px">${t('look.style')}</h2><div class="pickers">
@@ -111,9 +113,9 @@ play:()=>{const p=S.q[S.i];return`<div class="card"><div class="head"><span>${t(
 <p class="hint">${S.fb==='ok'?t('play.right'):S.tries?t('play.wrong',{n:S.wrong}):p.sim?t('play.similar'):p.back?t('play.back'):p.lv<S.lv?t('play.older'):p.f?t('play.fill'):''}</p></div>${keypad()}`},
 explain:()=>{const p=S.q[S.i],ws=mode().ways(p),w=ws[S.tab],end=S.step>=w.cap.length-1;return`<h2>${t('exp.title',{p:p.f?mode().text(p):`${p.a} ${p.op} ${p.b}`})}</h2>
 <div class="tabs" role="group" aria-label="${t('exp.ways')}">${ws.map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab}">${x.name}</button>`).join('')}</div>${w.draw(S.step)}<p class="cap" aria-live="polite">${w.cap[S.step]}</p>
-${end?`<div class="row" style="margin:0"><button class="big y" data-step="0">${t('exp.again')}</button><button class="big" id="pri" data-act="next">${t(S.demo?'exp.levels':'exp.next')}</button></div>`:`<button class="big" id="pri" data-step="${S.step+1}">${t('exp.step')}</button>`}`},
+${end?`<div class="row" style="margin:0"><button class="big y" data-step="0">${t('exp.again')}</button><button class="big" id="pri" data-act="next">${t(S.demo?'back':'exp.next')}</button></div>`:`<button class="big" id="pri" data-step="${S.step+1}">${t('exp.step')}</button>`}`},
 end:()=>{const r=S.res,hard=S.q.filter(p=>p.r==='bad'),k=kindOf(S.lv),more=r.up&&S.lv<levels()-1;return`<h1>${r.up?t('end.up',{n:S.lv+1}):t('end.done')}</h1>
-<div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for')}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
+<div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for',{n:r.st-r.bonus})}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
 <p>${t('end.first',{a:r.ok,b:S.q.length})} ${r.up?'':t('end.need')}</p>${hard.length?`<p class="mute">${t('end.return')} ${hard.map(p=>`<span style="white-space:nowrap">${mode().text(p)}</span>`).join(', ')}</p>`:''}
 ${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
 <div class="row"><button class="big y" data-go="home">${t('end.levels')}</button><button class="big" data-lv="${more?S.lv+1:S.lv}">${t(more?'end.nextLv':'end.more')}</button></div>`},
@@ -121,6 +123,7 @@ parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new
 <div class="opt"><span>${t('par.lang')}</span>${langs()}</div><div class="opt"><span>${t('par.round')}</span>${seg('round',[10,12,15].map(n=>[n,n]),set().round,t('par.round'))}</div>
 <div class="sec"><h2>${t('par.kids')}</h2>${Object.entries(doc.profiles).map(([id,p])=>`<div class="kid">${S.edit===id?`<label for="name">${t('hi.name')}</label><input id="name" maxlength="20" autocomplete="off" value="${esc(p.name)}"><div class="acts" style="margin-top:8px"><button class="sm" data-act="rename">${t('done')}</button></div>`:`<b style="font-size:20px">${esc(p.name)}</b>${Object.keys(MODES).map(m=>`<div class="opt"><span>${t('par.start')}</span>${seg('start-'+id+'-'+m,MODES[m].levels.map((_,i)=>[i,i+1]),p.modes[m]?.start||0,t('par.start'))}</div>`).join('')}<div class="acts"><button class="sm" data-act="edit:${id}">${t('par.rename')}</button><button class="sm" data-act="delete:${id}">${t('par.delete')}</button></div>`}</div>`).join('')}<button class="sm" data-act="addkid">${t('kids.add')}</button></div>
 <div class="sec"><h2>${t('par.avatars')}</h2><p class="mute">${t('par.avatarsNote')}</p>${packs.map(p=>`<div class="opt"><span>${esc(pick2(p.name))}${p.builtin?'':` <button class="sm" data-act="unpack:${p.id}">${t('par.remove')}</button>`}</span>${onoff('avatar-'+p.id,!set().off.includes(p.id),esc(pick2(p.name)))}</div>`).join('')}<button class="sm" data-act="import">${t('par.import')}</button></div>
+<div class="sec"><h2>${t('par.exp')}</h2><p class="mute">${t('par.expNote')}</p><button class="sm" data-act="demo">${t('par.demo')}</button></div>
 <div class="sec"><h2>${t('par.pin')}</h2><div class="acts"><button class="sm" data-act="newpin">${t(doc.pin?'par.pinChange':'par.pinSet')}</button>${doc.pin?`<button class="sm" data-act="nopin">${t('par.pinOff')}</button>`:''}</div></div>
 <div class="sec"><h2>${t('par.data')}</h2><p class="mute">${t('par.dataNote')}</p><div class="acts"><button class="sm" data-act="backup">${t('par.backup')}</button><button class="sm" data-act="restore">${t('par.restore')}</button></div></div>
 <div class="sec"><h2>${t('par.version',{v:esc(N.version())})}</h2><div class="opt"><span>${t('par.updates')}</span>${onoff('updates',set().updates,t('par.updates'))}</div><p class="mute">${t('par.updatesNote')}</p></div>`};
@@ -150,7 +153,7 @@ addEventListener('resize',fit);
 
 /* ---- round ---- */
 function start(lv){paused=null;spent=since=0;go('play',{lv,q:X.buildRound(M(),mode(),lv,set().round)});talk('start')}
-function next(){clearTimeout(nextT);if(S.demo)return home();
+function next(){clearTimeout(nextT);if(S.demo)return go('parents');
  if(S.i+1>=S.q.length){S.res=X.finish(M(),W(),S.lv,S.q,kindOf(S.lv));save();S.scr='end';S.fb='';draw(1);SND.win();return talk(S.res.up?'up':'end','happy')}
  spent=since=0;Object.assign(S,{scr:'play',i:S.i+1,typed:'',tries:0,fb:'',mood:'',tab:0,step:0});draw(1);if(S.q[S.i].sim)talk('sim')}
 function submit(){const p=S.q[S.i];if(S.fb==='ok'||!S.typed)return;const right=+S.typed===mode().answer(p);
@@ -218,7 +221,7 @@ function change(k,v){const s=set();
  else if(k.startsWith('avatar-')){const id=k.slice(7),off=new Set(s.off);v==='1'?off.delete(id):off.add(id);if(packs.every(p=>off.has(p.id)))return say(t('par.lastAvatar'));s.off=[...off];paused=null}
  else if(k.startsWith('start-')){const[,id,m]=k.split('-');(doc.profiles[id].modes[m]??=D.newMode()).start=+v}
  save();noise();draw()}
-function buy(d){const[k,n]=d.split(':'),i=+n,kind=kinds().find(x=>x.id===k),w=W();if(!X.take(w,kind,i,avail(kind)))return;
+function buy(d){const[k,n]=d.split(':'),i=+n,kind=kinds().find(x=>x.id===k),w=W();if(!X.take(w,kind,i,canBuy(kind)))return;
  const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();document.querySelector(`[data-buy="${d}"]`).focus({preventScroll:true});if(!on){SND.ok();talk('wear','happy')}}
 function who(id){if(id===M().avatar)return ACT.back();const first=!M().avatar;
  // the old avatar runs off, the new one runs into its own world
@@ -251,7 +254,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 /** The Android back button or gesture. */
 window.lemaBack=()=>{if(S.ask)return ACT.no();
  if(S.scr==='home'||S.scr==='hi'&&!doc.current||S.scr==='kids'&&!S.prev||S.scr==='who'&&!M().avatar)return N.exit();
- if(S.scr==='play'||S.scr==='explain')return S.demo?home():ACT.quit();
+ if(S.scr==='play'||S.scr==='explain')return S.demo?go('parents'):ACT.quit();
  if(S.scr==='hi')return adult?go('parents'):S.step?go('who',{say:hello()}):goto('menu');
  if(S.scr==='who')return ACT.back();
  goto(/stats|look|kids|pin|parents/.test(S.scr)?'menu':'home')};

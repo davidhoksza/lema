@@ -1,0 +1,20 @@
+name: Signing key
+
+# Checks the signing secrets in seconds, without a build. Run it by hand after changing them.
+on:
+  workflow_dispatch:
+  push:
+    paths: [tools/check-key.py, .github/workflows/signing-key.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/check-key.py
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LEMA_KEYSTORE_BASE64 }}
+          LEMA_KEYSTORE_PASSWORD: ${{ secrets.LEMA_KEYSTORE_PASSWORD }}

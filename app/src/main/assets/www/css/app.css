@@ -12,8 +12,9 @@ button:focus-visible{outline:4px solid var(--tens);outline-offset:2px}
 #bg{position:absolute;inset:0;width:100%;height:100%}
 #map{display:none}
 #actor{position:absolute;left:1%;bottom:0;overflow:visible}
-#bubble{position:absolute;right:14px;bottom:44px;width:49%;max-width:340px;background:#fff;color:#2a1c14;border:3px solid #2a1c14;border-radius:22px;padding:9px 14px;font-size:17px;line-height:1.25}
-#bubble::after{content:"";position:absolute;left:-13px;bottom:22px;width:20px;height:20px;background:#fff;border:3px solid #2a1c14;border-width:0 0 3px 3px;transform:rotate(45deg) skew(12deg,12deg)}
+#bubble{position:absolute;right:14px;bottom:44px;width:49%;max-width:340px;background:#fff;color:#2a1c14;border:3px solid #2a1c14;border-radius:22px;padding:9px 14px;font-size:17px;line-height:1.25;display:flex;align-items:center;min-height:66px}
+/* the height of two lines: the tail does not fit on the side of a lower bubble */
+#bubble::after{content:"";position:absolute;left:-17px;bottom:19px;width:20px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M17.5 3H15.5L2.5 11.5L15.5 19H17.5z' fill='%23fff'/%3E%3Cpath d='M15.5 3L2.5 11.5L15.5 19' fill='none' stroke='%232a1c14' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #bubble.pop{animation:pop .3s}
 #top{position:absolute;z-index:2;inset:8px 12px auto;display:flex;gap:8px;justify-content:flex-end}
 #top button,#stars{height:44px;border:3px solid #2a1c14;border-radius:22px;background:#fff;color:#2a1c14;padding:0 13px;font-size:15px;white-space:nowrap}
@@ -55,7 +56,8 @@ h2{font-size:25px;line-height:1.1;font-weight:800}
 .wares button{padding:5px 3px;border-radius:14px;background:var(--soft);font-size:13px;line-height:1.15;min-height:96px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .wares b{font-weight:700}.wares svg{display:block;height:44px;width:76px;max-width:100%}
 .wares [aria-pressed=true]{border-color:var(--btn)}.wares .gift{border:3px dashed var(--btn)}
-.wares button:disabled{opacity:.5;cursor:default}
+.wares button:disabled{opacity:.8;cursor:default}
+.wares i{height:44px;font-style:normal;font-weight:800;font-size:38px;line-height:44px;color:var(--btn)}
 #app .kinds{gap:4px;margin:8px -6px 4px;flex-wrap:nowrap}#app .kinds button{flex:1 1 auto;padding:0 6px;font-size:14px}.kinds .shut{opacity:.6}
 u{text-decoration:none;display:inline-block;background:var(--btn);color:var(--at);border-radius:10px;padding:0 7px;font-size:13px}
 .B .play .fr,.B .explain .fr{transform:translateY(-78px)}
@@ -109,10 +111,10 @@ h1 small{display:block;font-size:17px;font-weight:700;line-height:1.3}
 #map button.ok{background:#8fe07a}#map button.now{background:#ffd23b}#map button:hover{scale:1.08}
 #map p{position:absolute;translate:-50% 0;width:148px;text-align:center;background:var(--panel);border-radius:12px;padding:3px 6px;font-size:14px;line-height:1.2}
 .home #actor{height:16%;bottom:auto}
-.home #bubble{right:auto;bottom:auto;font-size:15px;line-height:1.2;padding:7px 10px;border-radius:16px;z-index:1;pointer-events:none}.home #bubble::after{bottom:auto;top:14px;width:16px;height:16px;left:-11px}
-.home #bubble.flip::after{left:auto;right:-11px;transform:rotate(-135deg) skew(12deg,12deg)}
+.home #bubble{min-height:56px;right:auto;bottom:auto;font-size:15px;line-height:1.2;padding:7px 10px;border-radius:16px;z-index:1;pointer-events:none}.home #bubble::after{bottom:auto;top:14px}
+.home #bubble.flip::after{left:auto;right:-17px;transform:scaleX(-1)}
 #map button.lock{background:#cfc8c0;color:#5a4d44}#map button svg{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;padding:4px;background:#fff;border:3px solid #2a1c14;border-radius:50%}#map button.lock:hover{scale:1}
-.home #panel{padding:4px 16px 20px}.home .row{margin-top:0}.home .mute{color:var(--onlawn)}
+.home #panel{padding:12px 16px 20px}.home .row{margin-top:0}.home .mute{color:var(--onlawn)}
 .lnk{display:block;min-height:44px;margin:0 auto;text-decoration:underline}.home .row+.lnk{margin-top:12px}
 .pickers.who svg{height:170px;padding-top:8px;background:var(--sky1)}
 .pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}.pickers.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
