@@ -61,8 +61,10 @@ function map(){const p=pack(),cur=front();
 const strips=()=>`${title()}<div class="strips">${mode().levels.map((e,i)=>{const s=state(i);return`<button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}"><span><b>${t('lv',{n:i+1})}</b>${lvName(i)}</span><i>${s==='locked'?LOCK:e}</i>${i===levels()-1?goalIcon():''}<small>${s==='open'?'':t('lv.'+s)}</small></button>`}).join('')}</div>`;
 
 /* ---- items ---- */
-const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!avail(k)||w.stars<5);
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}><svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):avail(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+/* items cost stars only in the wardrobe, the end of a round offers just the gift */
+const canBuy=k=>S.scr==='shop'&&avail(k);
+const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!canBuy(k)||w.stars<5);
+return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}><svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):canBuy(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 const closet=()=>{const k=kinds()[S.kind],g=W().gifts[k.id],n=lvOf(k)+1;return`<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${kinds().map((x,j)=>`<button data-kind="${j}" aria-pressed="${j===S.kind}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${W().gifts[x.id]?' <u>'+W().gifts[x.id]+'</u>':''}</button>`).join('')}</div><p class="mute">${g?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n})}</p>${wares(k)}`};
 
 /* ---- screen parts ---- */
@@ -219,7 +221,7 @@ function change(k,v){const s=set();
  else if(k.startsWith('avatar-')){const id=k.slice(7),off=new Set(s.off);v==='1'?off.delete(id):off.add(id);if(packs.every(p=>off.has(p.id)))return say(t('par.lastAvatar'));s.off=[...off];paused=null}
  else if(k.startsWith('start-')){const[,id,m]=k.split('-');(doc.profiles[id].modes[m]??=D.newMode()).start=+v}
  save();noise();draw()}
-function buy(d){const[k,n]=d.split(':'),i=+n,kind=kinds().find(x=>x.id===k),w=W();if(!X.take(w,kind,i,avail(kind)))return;
+function buy(d){const[k,n]=d.split(':'),i=+n,kind=kinds().find(x=>x.id===k),w=W();if(!X.take(w,kind,i,canBuy(kind)))return;
  const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();document.querySelector(`[data-buy="${d}"]`).focus({preventScroll:true});if(!on){SND.ok();talk('wear','happy')}}
 function who(id){if(id===M().avatar)return ACT.back();const first=!M().avatar;
  // the old avatar runs off, the new one runs into its own world

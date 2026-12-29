@@ -5,7 +5,7 @@ export const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.t
 const settings=()=>({lang:'cs',snd:true,music:false,vol:.7,round:10,updates:true,off:[]});
 export const newDoc=()=>({schema:SCHEMA,device:uid(),settings:settings(),pin:null,current:'',profiles:{}});
 export const newProfile=(name,t=Date.now())=>({name,created:t,updated:t,look:'B',avatar:'',modes:{},stats:{}});
-export const newWorld=()=>({stars:10,own:{},wear:{},gifts:{},cape:false,done:[],pal:''});
+export const newWorld=()=>({stars:0,own:{},wear:{},gifts:{},cape:false,done:[],pal:''});
 export const newMode=()=>({avatar:'',start:0,facts:{},acc:{},pace:{},worlds:{}});
 
 /* Migrations: STEPS[n] turns a document of version n into n+1. Never remove one, only add. */

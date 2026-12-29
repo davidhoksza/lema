@@ -43,11 +43,11 @@ test('levels cannot be skipped, a parent can move the start',()=>{
 
 test('rewards: a gift for every completion, a full collection gives stars, buying costs 5 stars',()=>{
  const M=D.newMode(),W=D.newWorld(),kind={id:'cap',items:[1,2]},good=Array(10).fill({r:'ok'}),bad=[...Array(7).fill({r:'ok'}),...Array(3).fill({r:'bad'})];
- let r=P.finish(M,W,0,bad,kind);assert.ok(!r.up);assert.equal(W.stars,16);assert.equal(W.gifts.cap,undefined);
- r=P.finish(M,W,0,good,kind);assert.ok(r.up);assert.equal(W.stars,26);assert.equal(W.gifts.cap,1);assert.deepEqual(W.done,[0]);
- assert.ok(P.take(W,kind,1,true));assert.equal(W.stars,26);assert.equal(W.gifts.cap,0);
- assert.ok(!P.take(W,kind,0,false));assert.ok(P.take(W,kind,0,true));assert.equal(W.stars,21);
- r=P.finish(M,W,0,good,kind);assert.ok(r.full);assert.equal(W.stars,36);
+ let r=P.finish(M,W,0,bad,kind);assert.ok(!r.up);assert.equal(W.stars,6);assert.equal(W.gifts.cap,undefined);
+ r=P.finish(M,W,0,good,kind);assert.ok(r.up);assert.equal(W.stars,16);assert.equal(W.gifts.cap,1);assert.deepEqual(W.done,[0]);
+ assert.ok(P.take(W,kind,1,true));assert.equal(W.stars,16);assert.equal(W.gifts.cap,0);
+ assert.ok(!P.take(W,kind,0,false));assert.ok(P.take(W,kind,0,true));assert.equal(W.stars,11);
+ r=P.finish(M,W,0,good,kind);assert.ok(r.full);assert.equal(W.stars,26);
  // 9 out of 10 is enough, 8 is not
  assert.ok(P.finish(M,W,1,[...good.slice(1),{r:'bad'}],kind).up);assert.ok(!P.finish(M,W,1,[...good.slice(2),{r:'bad'},{r:'bad'}],kind).up)});
 
