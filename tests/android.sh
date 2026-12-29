@@ -15,12 +15,17 @@ adb install "$apk"; adb install "$test"
 run "OK first run"
 adb install -r "$apk"
 run "OK after update"
-adb shell am start -W -n "$app/io.github.davidhoksza.lema.MainActivity"; sleep 12
+adb shell am start -W -n "$app/io.github.davidhoksza.lema.MainActivity"; sleep 4
 snap() { # a smaller copy goes to the log so that it can be seen without downloading
   adb exec-out screencap -p > "screenshots/$1.png"; sudo apt-get install -yq imagemagick >/dev/null 2>&1 || true
   echo "SCREENSHOT $1 $(convert "screenshots/$1.png" -resize 420x -quality 70 jpg:- | base64 -w0)"
 }
-snap path
+# waits until the yellow wardrobe button is drawn at the bottom of the path, a slow emulator can take a while
+for i in $(seq 20); do
+  snap path > /tmp/path.log; if convert screenshots/path.png -crop 1x1+150+2085 rgb:- | od -An -tu1 | awk '{exit !($1>230 && $2>180 && $3<110)}'; then break; fi; sleep 3
+done
+cat /tmp/path.log; echo "The path was checked $i times"
+if [ "$i" = 20 ]; then echo "The path did not appear"; adb logcat -d | grep -E "chromium|AndroidRuntime|lema" | tail -60; exit 1; fi
 # the wardrobe button at the bottom of the path
 adb shell input tap 540 2085; sleep 4; snap tap
 in_front() { adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$app"; }
