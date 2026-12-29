@@ -1,4 +1,4 @@
-// Aplikace v prohlížeči bez telefonu: node tools/serve.mjs a pak http://localhost:8123
+// The app in a browser, no phone needed: node tools/serve.mjs, then http://localhost:8123
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname,normalize} from 'node:path';

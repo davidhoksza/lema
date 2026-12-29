@@ -6,7 +6,7 @@ val release = providers.gradleProperty("lema.version").get()
 val keystore: String? = System.getenv("LEMA_KEYSTORE")
 
 android {
-    // trvalé označení aplikace, změna by znamenala novou aplikaci bez uloženého postupu
+    // permanent app id: changing it would mean a new app without the saved progress
     namespace = "io.github.davidhoksza.lema"
     compileSdk = 36
 
@@ -31,9 +31,9 @@ android {
     }
     buildTypes {
         debug {
-            // zkušební verze má jiné označení, takže se nepotká s ostrou ani s jejími daty
-            applicationIdSuffix = ".zkouska"
-            versionNameSuffix = "-zkouska"
+            // the debug build has its own id, so it never meets the release build or its data
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
         release {
             signingConfig = signingConfigs.findByName("release")

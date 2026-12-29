@@ -1,4 +1,4 @@
-/* Mód S50: sčítání a odčítání do 50. Žádné číslo v příkladu ani výsledek nepřesáhne 50. */
+/* Mode S50: adding and subtracting up to 50. No number or answer ever exceeds 50. */
 import {ways} from './s50-ways.js';
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
 const val=p=>p.op==='+'?p.a+p.b:p.a-p.b;
@@ -14,15 +14,15 @@ export default {
  id:'S50',levels:['4 + 3','8 + 5','13 + 20','27 + 5','17 + 25'],demo:{a:17,b:25,op:'+',f:'',lv:4},
  gen,val,base,ways,
  answer:p=>p.f==='a'?p.a:p.f==='b'?p.b:val(p),
- /** Doplňování: f říká, které číslo chybí. */
+ /** Missing number: f says which one is missing. */
  fill:p=>({...p,f:p.op==='+'&&rnd(0,1)?'a':'b'}),
  similar(p){let q;do q=gen(p.lv,p.op==='−');while(base(q)===base(p));return{...q,f:p.f,sim:true}},
- /** Klíč v uložených datech, např. „17+25“, doplňování „17+25?b“. Zpět ho převede parse. */
+ /** Key in saved data, e.g. "17+25", with a missing number "17+25?b". parse turns it back. */
  key:p=>base(p)+(p.f&&'?'+p.f),
  parse(k){const m=/^(\d+)([+−])(\d+)(?:\?([ab]))?$/.exec(k);return{a:+m[1],op:m[2],b:+m[3],f:m[4]||''}},
- /** Druh příkladu ve statistikách: level, znaménko, doplňování. */
+ /** Question type in statistics: level, sign, missing number. */
  type:p=>p.lv+p.op+(p.f&&'?'),
- /** Sloupce statistik a zařazení druhu příkladu do nich. */
+ /** Statistics columns and which one a question type belongs to. */
  cols:['st.plus','st.minus','st.fill'],
  typeInfo:k=>({lv:parseInt(k),col:k.endsWith('?')?2:k.includes('+')?0:1}),
  text:p=>`${p.f==='a'?'_':p.a} ${p.op} ${p.f==='b'?'_':p.b} = ${p.f?val(p):'_'}`,

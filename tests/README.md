@@ -1,1 +1,1 @@
-`logic.test.mjs` hlídá pravidla výuky, data, texty a balíčky. `e2e.mjs` projde aplikaci v prohlížeči na velikosti telefonu i tabletu; se složkou jako parametrem uloží i obrázky.
+`logic.test.mjs` covers the teaching rules, data, texts and packages. `e2e.mjs` walks through the app in a browser at phone and tablet sizes; given a folder as an argument it also saves screenshots. `android.sh` runs on an emulator in GitHub Actions.

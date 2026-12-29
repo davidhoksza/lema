@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- jen dotaz na novou verzi na GitHubu, v části Pro rodiče jde vypnout -->
+    <!-- only asks GitHub about new versions, can be turned off in the parents section -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

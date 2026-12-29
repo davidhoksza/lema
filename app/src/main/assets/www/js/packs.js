@@ -1,8 +1,8 @@
-/* Balíčky avatarů: kontrola a načtení. Balíček je jeden soubor JSON (přípona .lema), popis je v docs/balicek-avatara.md. */
+/* Avatar packages: validation and loading. A package is one JSON file (extension .lema), see docs/avatar-package.md. */
 export const FORMAT=1;
 const LINES=['hello','lock','start','ok','ok2','no','exp','sim','end','up','set','shop','wear'];
 const both=o=>o&&typeof o.cs==='string'&&typeof o.en==='string';
-/** Vrátí popis první chyby, nebo '' u platného balíčku. */
+/** Returns the first problem found, or '' for a valid package. */
 export function checkPack(p){
  if(!p||typeof p!=='object')return'not an object';
  if(p.format!==FORMAT)return'format';
@@ -20,7 +20,7 @@ export function checkPack(p){
  return''}
 
 const TAGS=new Set(['g','path','circle','ellipse','rect','line','polyline','polygon','text','tspan','defs','clippath','lineargradient','radialgradient','stop','use','mask']);
-/** Z kresby z balíčku nechá jen tvary: žádné skripty, odkazy ven ani cizí obsah. */
+/** Keeps only shapes from a package drawing: no scripts, external links or foreign content. */
 export function cleanSvg(s){
  const root=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${s}</svg>`,'text/html').querySelector('svg');
  for(const e of [...root.querySelectorAll('*')]){
@@ -30,6 +30,6 @@ export function cleanSvg(s){
  return root.innerHTML}
 const cleaned=p=>({...p,figure:cleanSvg(p.figure),goal:cleanSvg(p.goal),deco:cleanSvg(p.deco),kinds:p.kinds.map(k=>({...k,items:k.items.map(i=>({...i,svg:cleanSvg(i.svg)}))}))});
 export function parsePack(text){let p;try{p=JSON.parse(text)}catch{throw Error('json')}const bad=checkPack(p);if(bad)throw Error(bad);return cleaned(p)}
-/** Spojí vestavěné a nahrané balíčky; u stejného id vyhraje vyšší verze. */
+/** Merges built-in and imported packages; the higher version wins for the same id. */
 export function mergePacks(builtin,imported){const m=new Map(builtin.map(p=>[p.id,{...p,builtin:true}]));
  for(const p of imported){const o=m.get(p.id);if(!o||p.version>o.version)m.set(p.id,{...p,builtin:false})}return[...m.values()]}

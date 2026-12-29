@@ -25,7 +25,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
-/** Jediná obrazovka: WebView s aplikací z assets/www. Vše, co potřebuje Android, jde přes [Bridge]. */
+/** The only screen: a WebView with the app from assets/www. Everything that needs Android goes through [Bridge]. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bridge: Bridge
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        // telefon jen na výšku, tablet libovolně
+        // phones in portrait only, tablets in any orientation
         if (resources.configuration.smallestScreenWidthDp < 600) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
@@ -60,7 +60,7 @@ class MainActivity : Activity() {
     }
 
     @SuppressLint("GestureBackNavigation")
-    @Deprecated("Používá se do Androidu 12, novější verze volají OnBackInvokedCallback")
+    @Deprecated("Used up to Android 12, newer versions call OnBackInvokedCallback")
     override fun onBackPressed() = back()
 
     private fun back() = js("window.lemaBack?lemaBack():LemaNative.exit()")
@@ -82,11 +82,11 @@ class MainActivity : Activity() {
 
     fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
 
-    /** Vrátí výsledek volání, které čekalo na uživatele nebo na síť (viz platform.js). */
+    /** Returns the result of a call that waited for the user or the network (see platform.js). */
     fun result(id: String, ok: Boolean, data: String?) =
         js("lemaResult(${JSONObject.quote(id)},$ok,${data?.let(JSONObject::quote) ?: "null"})")
 
-    // ---- okraje obrazovky ----
+    // ---- screen insets ----
 
     @Suppress("DEPRECATION")
     private fun edgeToEdge() {
@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
     }
 
-    /** Světlé, nebo tmavé ikony systémových lišt podle barvy pozadí. */
+    /** Light or dark system bar icons depending on the background colour. */
     @Suppress("DEPRECATION")
     fun bars(dark: Boolean) {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -129,10 +129,10 @@ class MainActivity : Activity() {
         js("window.lemaInsets&&lemaInsets(${px.joinToString(",") { (it / d).toString() }})")
     }
 
-    /** Stránka je připravená: poslat okraje, které mohly přijít dřív než skripty. */
+    /** The page is ready: send the insets, which may have arrived before the scripts. */
     fun ready() = runOnUiThread { web.rootWindowInsets?.let(::sendInsets) }
 
-    // ---- soubory a zámek obrazovky ----
+    // ---- files and the screen lock ----
 
     private var pending: Pair<String, String?>? = null
 
@@ -148,7 +148,7 @@ class MainActivity : Activity() {
         }
     }
 
-    @Deprecated("Bez knihovny AndroidX jiná možnost není")
+    @Deprecated("There is no other way without AndroidX")
     override fun onActivityResult(request: Int, code: Int, data: Intent?) {
         val (id, text) = pending ?: return
         pending = null
@@ -178,7 +178,7 @@ class MainActivity : Activity() {
             val n = input.read(buffer)
             if (n < 0) return out.toString("UTF-8")
             out.write(buffer, 0, n)
-            if (out.size() > MAX_FILE) throw IOException("soubor je moc velký")
+            if (out.size() > MAX_FILE) throw IOException("file too large")
         }
     }
 
@@ -196,7 +196,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Podává soubory z assets/www na vlastní adrese a nepustí stránku nikam jinam. */
+    /** Serves files from assets/www at a private address and keeps the page from going anywhere else. */
     private inner class AssetClient : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val path = request.url.path.orEmpty().trimStart('/').ifEmpty { "index.html" }
@@ -212,7 +212,7 @@ class MainActivity : Activity() {
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
 
-        // Android může při nedostatku paměti ukončit vykreslování stránky; postup je uložený, stačí začít znovu
+        // Android may kill the page renderer when memory is low; progress is saved, so just start again
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             recreate()
             return true

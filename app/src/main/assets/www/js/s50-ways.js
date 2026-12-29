@@ -1,4 +1,4 @@
-/* Obrázková vysvětlení pro S50. Každá cesta k výsledku = kroky, každý krok má popisek a obrázek. Desítky jsou modře, jednotky oranžově. */
+/* Picture explanations for S50. Every way to the answer is a list of steps, each with a caption and a picture. Tens are blue, ones are orange. */
 import {t} from './i18n.js';
 const val=p=>p.op==='+'?p.a+p.b:p.a-p.b;
 const C={t:['var(--tens)','var(--tensb)'],o:['var(--ones)','var(--onesb)'],n:['var(--ink)','var(--soft)'],r:['#2a1c14','#ffd23b']};
@@ -43,7 +43,7 @@ function jumps(p){let s,e,L;const js=[];
  let pm=-99,pr=0;
  const arcs=js.map(([x,y],i)=>{const w=Math.abs(X(y)-X(x)),h=Math.min(84,26+w*.4),m=(X(x)+X(y))/2,c=sz[i]%10?'var(--ones)':'var(--tens)';pr=Math.abs(m-pm)<42?pr+1:0;pm=m;const ty=Y-h-14-pr*25;
   return g(i+1,99,'')&&[`<path d="M${X(x)} ${Y-10}Q${m} ${Y-10-h*1.700} ${X(y)} ${Y-10}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><text x="${m}" y="${Math.max(18,ty)}" font-size="22" style="fill:${c}">${sg}${sz[i]}</text>`,dot(y,i===js.length-1)]});
- // nahoře je celé číslo i jeho skoky, budoucí skoky jsou naznačené, aby bylo vidět, že ještě něco zbývá
+ // the whole number and its jumps are on top, future jumps are hinted at to show that something is still left
  const parts=c=>p.f||js.length<2?'':`<text x="180" y="-10" font-size="24">${p.b} = ${sz.map((n,i)=>`<tspan style="fill:${n%10?'var(--ones)':'var(--tens)'}" opacity="${i<c?1:.4}">${n}</tspan>`).join(' + ')}</text>`;
  const ghost=c=>js.map(([x,y],i)=>{if(i<c)return'';const w=Math.abs(X(y)-X(x)),h=Math.min(84,26+w*.4),m=(X(x)+X(y))/2;return`<path d="M${X(x)} ${Y-10}Q${m} ${Y-10-h*1.700} ${X(y)} ${Y-10}" fill="none" stroke="var(--mute)" opacity=".55" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>`}).join('');
  return{name:t('w.jumps'),cap,draw:c=>pic(270,`<g transform="translate(0 34)">${parts(c)}${ghost(c)}<path d="M12 ${Y}H348" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>${ticks}`+arcs.map((r,i)=>g(i+1,c,r[0]+r[1])).join('')+dot(s,0)+'</g>')}}

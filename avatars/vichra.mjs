@@ -1,6 +1,6 @@
 import {P0,LN,at,PET,BOW,star5,LIGHT,DARK} from './shared.mjs';
 
-// čelenky, šály, rukavice a čepele Vichry
+// Vichra's headbands, scarves, gloves and blades
 const band=(c,p,x='')=>P0('M122 126Q200 92 280 126L278 148Q200 112 124 148z',c)+(p?P0('M180 104h40v20h-40z',p):'')+x;
 const scarfV=(c,t,x='')=>P0('M160 292L128 368L144 362L156 374L186 300z',t)+P0('M146 262Q200 296 254 262L260 288Q200 326 140 288z',c)+x;
 const vS='M166 278l-3 24M200 286v24M234 278l3 24M147 326l26 10M138 346l26 10',vD='M160 285h.1M186 296h.1M214 296h.1M240 285h.1M158 322h.1M146 346h.1';
@@ -63,7 +63,7 @@ const kinds=[
 {k:'sw',en:{"n": "Swords", "a": "a sword", "v": ["Fire", "Ice", "Pink crystal", "Forest", "Gold", "Rainbow"]},n:'Meče',a:'meč',b:'140 85 330 150',rot:'rotate(62 305 160)',v:[['Ohnivý',blade('#ff7a2e','#ffd23b','#a8243a','',FL)],['Ledový',blade('#8fd6ff','#fff','#2f6fd6',LN('M318 120l12 12M312 170l12 12M308 220l12 12','#2f6fd6',4))],['Růžový krystal',blade('#ff8fc4','#ffd9ec','#8a4fc4',LN('M308 110l26 20M304 160l26 20M299 210l26 20','#c94f94',3))],['Lesní',blade('#48b56a','#c9f2a8','#8a5a36',LN('M306 300Q330 240 312 180Q306 130 334 70','#28783f',4))],['Zlatý',blade('#ffc043','#fff3b8','#2f6fd6',star5(320,130,13))],
  ['Duhový',blade('#8a4fc4','#8a4fc4','#ffd23b',['#e23c3c','#ffb52e','#48b56a','#2f86e0'].map((c,i)=>P0(`M${(286+(i+.0)*5.5+2).toFixed(1)} 298L${(307+i*6).toFixed(1)} 96L${(313+i*6).toFixed(1)} 90L${(293+i*5).toFixed(1)} 298z`,c,'stroke="none"')).join(''))]]}];
 
-const boure={h:'#14606a',h2:'#2f9aa0',tip:'#f58b3c',coat:'#2d2838',coat2:'#1d1926',lin:'#f58b3c',eye:'#ff9d2e',bl:'#7ff0e6',bl2:'#d9fffb'};
+const storm={h:'#14606a',h2:'#2f9aa0',tip:'#f58b3c',coat:'#2d2838',coat2:'#1d1926',lin:'#f58b3c',eye:'#ff9d2e',bl:'#7ff0e6',bl2:'#d9fffb'};
 export default {
 id:'vichra',version:1,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
 name:{cs:'Vichra',en:'Vichra'},
@@ -73,9 +73,9 @@ trail:{cs:'Cesta ke strážní věži',en:'The way to the watchtower'},
 goal:`<g transform="translate(-355 -124) scale(.72)" stroke="#2a1c14" stroke-width="6" stroke-linejoin="round"><path d="M572 428L584 262H636L648 428z" fill="#efe6d8"/><path d="M618 262H636L648 428H622z" fill="#c9bba8" stroke="none"/><path d="M572 428L584 262H636L648 428z" fill="none"/><path d="M580 318h60M576 372h68" stroke="var(--lin)" stroke-width="14"/><path d="M570 262h80v-14h-80z" fill="var(--coat)"/><path d="M588 248v-38h44v38z" fill="var(--bl2)"/><path d="M576 210L610 172L644 210z" fill="var(--lin)"/></g>`,
 deco:'<path d="M-40 0L-26-44L-8-28L8-70L26-30L42 0z" fill="var(--lawn2)" stroke="#2a1c14" stroke-width="4" stroke-linejoin="round"/>',
 palettes:[
-{id:'boure',name:{cs:'Bouře',en:'Storm'},dark:true,vars:{...DARK,panel:'#1f1b33',ink:'#fff6ea',soft:'#38325a',mute:'#c9c3dd',sky1:'#232c63',sky2:'#5d5f9a',hill:'#22497a',lawn:'#3a3557',lawn2:'#262140',flat:'#2f3a7a',path:'#8d86ad',btn:'#f58b3c',btnd:'#a8561a',at:'#17121f',...boure}},
-{id:'led',name:{cs:'Led',en:'Ice'},vars:{...LIGHT,ink:'#12224a',soft:'#dcebf8',mute:'#4a5d80',sky1:'#2f7fa8',sky2:'#b9dcee',hill:'#6fb0cf',lawn:'#9db9d4',lawn2:'#6484a8',flat:'#7fb6d8',path:'#f1f8fe',btn:'#2a52c0',btnd:'#18348a',h:'#aebfd6',h2:'#e6eefa',tip:'#5a7fe0',coat:'#22386e',coat2:'#152550',lin:'#b9dcff',eye:'#3f8cff',bl:'#a5dcff',bl2:'#fff'}},
-{id:'ohen',name:{cs:'Oheň',en:'Fire'},dark:true,vars:{...DARK,panel:'#2e1622',ink:'#fff1e0',soft:'#552a3c',mute:'#e2bfae',sky1:'#5a1f3c',sky2:'#d9694a',hill:'#7a2f4a',lawn:'#5a2c3d',lawn2:'#3f1c2e',flat:'#9c3236',path:'#d9a86a',btn:'#ffc043',btnd:'#a87410',at:'#17121f',h:'#571b2c',h2:'#93324a',tip:'#ffc043',coat:'#c79a62',coat2:'#99703f',lin:'#8f2430',eye:'#e8a200',bl:'#ffd35c',bl2:'#fff6cf'}}],
+{id:'storm',name:{cs:'Bouře',en:'Storm'},dark:true,vars:{...DARK,panel:'#1f1b33',ink:'#fff6ea',soft:'#38325a',mute:'#c9c3dd',sky1:'#232c63',sky2:'#5d5f9a',hill:'#22497a',lawn:'#3a3557',lawn2:'#262140',flat:'#2f3a7a',path:'#8d86ad',btn:'#f58b3c',btnd:'#a8561a',at:'#17121f',...storm}},
+{id:'ice',name:{cs:'Led',en:'Ice'},vars:{...LIGHT,ink:'#12224a',soft:'#dcebf8',mute:'#4a5d80',sky1:'#2f7fa8',sky2:'#b9dcee',hill:'#6fb0cf',lawn:'#9db9d4',lawn2:'#6484a8',flat:'#7fb6d8',path:'#f1f8fe',btn:'#2a52c0',btnd:'#18348a',h:'#aebfd6',h2:'#e6eefa',tip:'#5a7fe0',coat:'#22386e',coat2:'#152550',lin:'#b9dcff',eye:'#3f8cff',bl:'#a5dcff',bl2:'#fff'}},
+{id:'fire',name:{cs:'Oheň',en:'Fire'},dark:true,vars:{...DARK,panel:'#2e1622',ink:'#fff1e0',soft:'#552a3c',mute:'#e2bfae',sky1:'#5a1f3c',sky2:'#d9694a',hill:'#7a2f4a',lawn:'#5a2c3d',lawn2:'#3f1c2e',flat:'#9c3236',path:'#d9a86a',btn:'#ffc043',btnd:'#a87410',at:'#17121f',h:'#571b2c',h2:'#93324a',tip:'#ffc043',coat:'#c79a62',coat2:'#99703f',lin:'#8f2430',eye:'#e8a200',bl:'#ffd35c',bl2:'#fff6cf'}}],
 css:`.fig-vichra .vtail{animation:vsway 3.2s ease-in-out infinite alternate;transform-origin:150px 92px}.fig-vichra .up{animation:breath 3.4s ease-in-out infinite;transform-origin:200px 400px}
 .fig-vichra .eo{animation:blink 5s infinite;transform-origin:200px 182px}.fig-vichra .head{transition:transform .3s;transform-origin:200px 262px}
 .fig-vichra :is(.win,.dare,.bolt){display:none}.m-happy.fig-vichra :is(.win,.bolt),.m-think.fig-vichra .dare{display:inline}.m-happy.fig-vichra .calm,.m-think.fig-vichra .calm{display:none}

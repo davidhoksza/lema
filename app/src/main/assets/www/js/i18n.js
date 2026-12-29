@@ -1,4 +1,4 @@
-/* Texty aplikace. Každý text musí být v obou jazycích, hlídá to test. Hlášky avatarů jsou v jejich balíčcích. */
+/* Texts of the app. Every text must exist in both languages, a test checks that. Lines spoken by avatars are in their packages. */
 const cs={
 'app.sub':'Počítání s avatarem','next':'Dál','back':'Zpět','done':'Hotovo','cancel':'Zrušit','ok':'Rozumím',
 'mode.S50':'Sčítání a odčítání do 50',
@@ -43,6 +43,6 @@ export const TEXTS={cs,en};
 export let lang='cs';
 export const setLang=l=>{lang=TEXTS[l]?l:'cs'};
 export const t=(k,v)=>{const s=TEXTS[lang][k]??TEXTS.cs[k]??k;return v?s.replace(/\{(\w+)\}/g,(m,n)=>v[n]??m):s};
-/** Množné číslo: klíče k.one, k.few, k.other. */
+/** Plurals: keys k.one, k.few, k.other. */
 export const tn=(k,n)=>t(k+'.'+(lang==='cs'?(n===1?'one':n>1&&n<5?'few':'other'):n===1?'one':'other'),{n});
 export const pick2=o=>o[lang]??o.cs;

@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Co smí stránka chtít po Androidu. Protějšek je assets/www/js/platform.js. */
+/** What the page may ask of Android. The counterpart is assets/www/js/platform.js. */
 class Bridge(private val activity: MainActivity) {
     private val store = Store(activity.filesDir)
     private val prefs = activity.getSharedPreferences("updates", 0)
@@ -53,7 +53,7 @@ class Bridge(private val activity: MainActivity) {
 
     @JavascriptInterface fun openReleases() = activity.open(Uri.parse("$REPO/releases/latest"))
 
-    /** Nejvýš jednou denně se zeptá GitHubu na poslední vydání, mezitím vrací zapamatovanou odpověď. */
+    /** Asks GitHub for the latest release at most once a day and returns the remembered answer in between. */
     @JavascriptInterface
     fun latestVersion(id: String) {
         val now = System.currentTimeMillis()
@@ -68,7 +68,9 @@ class Bridge(private val activity: MainActivity) {
                 c.setRequestProperty("User-Agent", "LEMA")
                 try {
                     if (c.responseCode == 200) {
-                        JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getString("tag_name")
+                        // a release without an APK is still being built, offer it next time
+                        JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+                            .takeIf { it.getJSONArray("assets").length() > 0 }?.getString("tag_name")
                     } else null
                 } finally {
                     c.disconnect()
