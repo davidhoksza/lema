@@ -1,5 +1,7 @@
 import {P0,LN,at,PET,BOW,star5,fly,burst,LIGHT,DARK} from './shared.mjs';
 import {X,things} from './things.mjs';
+import {dog} from './serious/dog.mjs';
+import {hat,glasses,scarfDog,pet,DF,skyItem} from './serious/parts.mjs';
 
 // Punťa's caps, glasses and scarves
 const capV=(a,b)=>CAP.replaceAll('#2f86e0',a).replaceAll('#ffd23b',b);
@@ -63,7 +65,10 @@ things('ms',X.ms,'-54 -34 108 88',['translate(247 204) rotate(20) scale(.42)'],[
 things('kr',X.kr,'-116 -98 232 160',['translate(150 214) scale(1.22)'],['Křídla','křídla','Motýlí','Andělská','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','Angel','Bat','Dragon','Fire','Rainbow']));
 
 export default {
-id:'punta',version:2,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+id:'punta',version:3,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+serious:{world:'dog',box:'0 0 400 460',face:'86 30 300 230',vars:[],figure:dog,kinds:{
+cap:{b:'136 -40 200 142',draw:hat},gl:{b:'176 80 134 74',draw:glasses},sc:{b:'136 176 192 174',draw:scarfDog},fr:{b:'-20 -40 124 148',at:['translate(-24 322) scale(1.18)'],draw:v=>pet(DF[v])},bal:{b:'-78 -70 156 168',draw:skyItem},
+kr:{at:['translate(176 252) scale(1.35)']},ms:{at:['translate(34 346) rotate(-60) scale(.72)']},md:{at:['translate(270 286) scale(.92)']},bo:{at:['translate(258 414) scale(.92)','translate(322 412) scale(.8)']},kv:{at:['translate(186 70) scale(.72)']},hr:{at:['translate(366 408) scale(.62)']}}},
 name:{cs:'Punťa',en:'Punťa'},
 forms:{cs:{acc:'Punťu',ins:'Punťou'}},
 about:{cs:'Roztomilý pes, cesta k boudě',en:'A cute dog on the way to his kennel'},

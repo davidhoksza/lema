@@ -1,5 +1,7 @@
 import {P0,LN,at,PET,BOW,star5,LIGHT,DARK} from './shared.mjs';
 import {X,things} from './things.mjs';
+import {girl} from './serious/girl.mjs';
+import * as R from './serious/parts.mjs';
 
 // Vichra's headbands, scarves, gloves and blades
 const band=(c,p,x='')=>P0('M122 126Q200 92 280 126L278 148Q200 112 124 148z',c)+(p?P0('M180 104h40v20h-40z',p):'')+x;
@@ -76,7 +78,10 @@ things('kr',X.kr,'-116 -98 232 160',['translate(200 330) scale(1.5)'],['Křídla
 
 const storm={h:'#14606a',h2:'#2f9aa0',tip:'#f58b3c',coat:'#2d2838',coat2:'#1d1926',lin:'#f58b3c',eye:'#ff9d2e',bl:'#7ff0e6',bl2:'#d9fffb'};
 export default {
-id:'vichra',version:2,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
+id:'vichra',version:3,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
+serious:{world:'girl',tall:true,box:'0 0 400 620',face:'70 10 230 170',vars:['hair','tip','coat','trim','eye','clip','boot','pant'],figure:girl,kinds:{
+hb:{b:'150 -8 114 98',draw:R.band},sc:{b:'56 134 210 86',draw:R.scarfGirl},gv:{b:'264 236 60 74',draw:R.gloves},fal:{b:'-20 -20 124 130',at:v=>[R.BIRD[R.VF[v]]?'translate(96 98) scale(.68)':'translate(-46 478) scale(1.22)'],draw:v=>R.pet(R.VF[v])},sw:{b:'220 380 230 90',rot:'rotate(-72 330 410)',draw:R.sword},
+pr:{at:['translate(266 206) rotate(6) scale(1.25)']},kr:{at:['translate(208 236) scale(1.55)']},ct:{at:['translate(118 262) rotate(-6) scale(1.02)']},op:{at:['translate(207 270) scale(.84)']},bt:{at:['translate(176 562) scale(-1.02 1.02)','translate(260 558) scale(1.02)']},am:{at:['translate(208 214) scale(.62)']}}},
 name:{cs:'Vichra',en:'Vichra'},
 forms:{cs:{acc:'Vichru',ins:'Vichrou'}},
 about:{cs:'Drsná šermířka, cesta ke strážní věži',en:'A tough swordswoman on the way to the watchtower'},
@@ -87,7 +92,8 @@ palettes:[
 {id:'storm',name:{cs:'Bouře',en:'Storm'},dark:true,vars:{...DARK,panel:'#1f1b33',ink:'#fff6ea',soft:'#38325a',mute:'#c9c3dd',sky1:'#232c63',sky2:'#5d5f9a',hill:'#22497a',lawn:'#3a3557',lawn2:'#262140',flat:'#2f3a7a',path:'#8d86ad',btn:'#f58b3c',btnd:'#a8561a',at:'#17121f',...storm}},
 {id:'ice',name:{cs:'Led',en:'Ice'},vars:{...LIGHT,ink:'#12224a',soft:'#dcebf8',mute:'#4a5d80',sky1:'#2f7fa8',sky2:'#b9dcee',hill:'#6fb0cf',lawn:'#9db9d4',lawn2:'#6484a8',flat:'#7fb6d8',path:'#f1f8fe',btn:'#2a52c0',btnd:'#18348a',h:'#aebfd6',h2:'#e6eefa',tip:'#5a7fe0',coat:'#22386e',coat2:'#152550',lin:'#b9dcff',eye:'#3f8cff',bl:'#a5dcff',bl2:'#fff'}},
 {id:'fire',name:{cs:'Oheň',en:'Fire'},dark:true,vars:{...DARK,panel:'#2e1622',ink:'#fff1e0',soft:'#552a3c',mute:'#e2bfae',sky1:'#5a1f3c',sky2:'#d9694a',hill:'#7a2f4a',lawn:'#5a2c3d',lawn2:'#3f1c2e',flat:'#9c3236',path:'#d9a86a',btn:'#ffc043',btnd:'#a87410',at:'#17121f',h:'#571b2c',h2:'#93324a',tip:'#ffc043',coat:'#c79a62',coat2:'#99703f',lin:'#8f2430',eye:'#e8a200',bl:'#ffd35c',bl2:'#fff6cf'}}],
-css:`.fig-vichra .vtail{animation:vsway 3.2s ease-in-out infinite alternate;transform-origin:150px 92px}.fig-vichra .up{animation:breath 3.4s ease-in-out infinite;transform-origin:200px 400px}
+css:`.R .fig-vichra .vtail{transform-origin:185px 60px}.R .fig-vichra .breath{transform-origin:200px 600px}.R .fig-vichra .hd{transform-origin:206px 145px}.R .fig-vichra .eyes{transform-origin:214px 92px}.R .fig-vichra .open{transform-origin:214px 120px}.R .m-think.fig-vichra .hd{transform:rotate(-4deg)}.R .m-happy.fig-vichra .sword{transform-origin:300px 288px}
+.fig-vichra .vtail{animation:vsway 3.2s ease-in-out infinite alternate;transform-origin:150px 92px}.fig-vichra .up{animation:breath 3.4s ease-in-out infinite;transform-origin:200px 400px}
 .fig-vichra .eo{animation:blink 5s infinite;transform-origin:200px 182px}.fig-vichra .head{transition:transform .3s;transform-origin:200px 262px}
 .fig-vichra :is(.win,.dare,.bolt){display:none}.m-happy.fig-vichra :is(.win,.bolt),.m-think.fig-vichra .dare{display:inline}.m-happy.fig-vichra .calm,.m-think.fig-vichra .calm{display:none}
 .m-happy.fig-vichra .sword{animation:vslash .5s ease-out;transform-origin:296px 330px}.m-think.fig-vichra .head{transform:rotate(-4deg)}

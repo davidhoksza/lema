@@ -138,6 +138,12 @@ test('avatar packages are valid and a broken one is rejected',()=>{
  for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url)));
   assert.equal(K.checkPack(p),'');assert.equal(P.kindsOf(p,'S50').length,5);assert.equal(P.kindsOf(p,'N100').length,6);assert.ok(P.kindsOf(p,'N100').every(k=>k.rare===4&&k.items.length===6));for(const k of p.kinds)assert.ok(k.layer==='sky'||p.figure.includes(`a-${k.id}"`),id+' '+k.id);
   const vars=Object.keys(p.palettes[0].vars).sort();for(const q of p.palettes)assert.deepEqual(Object.keys(q.vars).sort(),vars);
+  // both styles have a place for every item and colours of enough contrast for each palette
+  for(const n of K.STYLES){const s=p.styles[n];for(const k of p.kinds){if(k.layer==='sky')for(const f of ['land','back'])assert.ok(s[f].includes('"a-sky"'),`${id} ${n} ${f}`);else assert.match(s.figure,new RegExp(`class="[^"]*a-${k.id}\\b`),`${id} ${n} ${k.id}`);assert.ok(s.kinds[k.id].items.every(i=>i.svg.includes('<path')))}
+   const lum=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((a,b)=>b-a);return(x+.05)/(y+.05)};
+   const used=new Set(JSON.stringify(s).match(/var\(--\w+/g).map(v=>v.slice(6)));for(const[q,c]of Object.entries(s.palettes)){for(const v of used)assert.ok(c[v],`${id} ${n} ${q}: --${v}`);assert.ok(ratio(c.btn,c.at)>=4.5,`${id} ${n} ${q}: button ${ratio(c.btn,c.at)}`);assert.ok(ratio(c.near,c.onnear)>=4.5,`${id} ${n} ${q}: text on the ground ${ratio(c.near,c.onnear)}`)}
+   assert.match(K.checkPack({...p,styles:{[n]:{...s,land:''}}}),/land/);assert.match(K.checkPack({...p,styles:{[n]:{...s,palettes:{}}}}),/palettes/)}
+  assert.equal(K.checkPack({...p,styles:undefined}),'');assert.match(K.checkPack({...p,styles:{other:{}}}),/unknown/);
   assert.equal(K.checkPack({...p,id:'../x'}),'id');assert.equal(K.checkPack({...p,format:9}),'format');assert.ok(K.checkPack({...p,lines:{cs:p.lines.cs}}))}
  assert.deepEqual(K.mergePacks([{id:'a',version:2}],[{id:'a',version:1},{id:'b',version:1}]).map(p=>[p.id,p.builtin]),[['a',true],['b',false]]);
  assert.equal(K.mergePacks([{id:'a',version:2}],[{id:'a',version:3}])[0].version,3)});

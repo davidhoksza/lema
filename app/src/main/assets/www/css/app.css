@@ -1,6 +1,16 @@
-/* Look B (calm card and path) and D (comic). Colours such as --panel and --ink come from the palette in the avatar package. */
+/* Looks B (calm card and path), D (comic), T (ink comic) and F (anime film). Colours such as --panel and --ink come from the palette in the avatar package. */
 @font-face{font-family:"Baloo 2";font-weight:400 800;src:url(../fonts/baloo-2-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:"Baloo 2";font-weight:400 800;src:url(../fonts/baloo-2-latin-wght-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
+@font-face{font-family:Bangers;font-weight:400;src:url(../fonts/bangers-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Bangers;font-weight:400;src:url(../fonts/bangers-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
+@font-face{font-family:Barlow;font-weight:600;src:url(../fonts/barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Barlow;font-weight:600;src:url(../fonts/barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
+@font-face{font-family:Barlow;font-weight:700;src:url(../fonts/barlow-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Barlow;font-weight:700;src:url(../fonts/barlow-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
+@font-face{font-family:Barlow;font-weight:800;src:url(../fonts/barlow-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Barlow;font-weight:800;src:url(../fonts/barlow-latin-800-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
+@font-face{font-family:Nunito;font-weight:400 900;src:url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Nunito;font-weight:400 900;src:url(../fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--panel);color:var(--ink);font:600 17px/1.35 "Baloo 2",sans-serif;overflow-x:clip}
@@ -197,6 +207,7 @@ input:focus-visible{outline:4px solid var(--tens);outline-offset:1px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.tiles div{background:var(--soft);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;line-height:1.2}.tiles strong{display:block;font-size:26px;line-height:1.1}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;vertical-align:bottom;padding:4px 3px}td{text-align:right;padding:7px 3px;border-top:2px solid var(--soft)}td:first-child,th:first-child{text-align:left;line-height:1.15}
 .hard{display:flex;flex-wrap:wrap;gap:8px}.hard span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:18px}.hard small{display:block;font-size:12px;color:var(--mute)}
+label.opt>span{flex:none}
 .lnk{color:inherit}.sound .opt{border:0}
 #app.plain #panel{padding-top:12px}
 @media(max-width:380px){.explain .tabs{gap:4px}.explain .tabs button{padding:0 7px;font-size:13px}.strips i{font-size:19px}}
@@ -235,3 +246,55 @@ body{--rest:#d8342b}
 .helped .dots{max-height:calc(var(--vh)*.14)}
 @media(max-height:900px){#app.helped{grid-template-rows:minmax(150px,1fr) auto}}@media(max-height:700px){#app.helped{grid-template-rows:minmax(122px,1fr) auto}#app.helped #bubble{bottom:2px;font-size:14px;line-height:1.2;padding:5px 12px;min-height:60px}}
 @media(max-height:700px){#map h1{font-size:23px;top:56px}#map h1 small{font-size:14px}.home #bubble{font-size:13.5px;padding:5px 9px}}
+/* ---- looks T (ink comic) and F (anime film); .R means both. The colours come from the style in the avatar package. ---- */
+body.R{color-scheme:light;--mute:#5d5257;--at:#fff;--line:#140f12;--tens:#1763c6;--ones:#c44a00;--tensb:#dcebff;--onesb:#ffe3cf;--onlawn:var(--onnear);background:var(--back)}
+body.T{--panel:#fff6e0;--ink:#140f12;--soft:#f3e4bd;font-family:Barlow,sans-serif}body.F{--panel:#fff;--ink:#1f1c2c;--soft:#eef1f8;font-family:Nunito,sans-serif}
+body.R.home{background:var(--near)}
+.R #bg{display:none}.R #map{display:block;position:absolute;inset:0;overflow:hidden;container-type:inline-size}.R.home #map>svg{overflow:hidden}
+.R.home #scene{aspect-ratio:390/700}
+.R #map h1{font-size:8.2cqw;top:60px;color:#fff;line-height:1.05}.R #map h1 small{font-size:4.3cqw}
+.T #map h1{font:400 10cqw/1.05 Bangers,sans-serif;letter-spacing:.02em;color:#fff6e0;-webkit-text-stroke:8px #140f12;paint-order:stroke fill}
+.T #map h1 small{display:table;margin-top:4px;padding:1px 10px;font:700 4.1cqw/1.4 Barlow,sans-serif;letter-spacing:0;color:#140f12;background:#f9d871;border:3px solid #140f12;-webkit-text-stroke:0}
+.F #map h1{text-shadow:0 1px 10px #10285ccc,0 0 3px #10285c99}
+.R #map button{width:calc(16.5% * var(--k));height:auto;aspect-ratio:1;font-size:calc(7.6cqw * var(--k));display:grid;place-items:center}
+.R #map button svg{position:static;width:54%;height:54%;padding:0;border:0;background:none}
+.T #map button{border:4px solid #140f12;background:#fff6e0;box-shadow:-3px 4px 0 #140f12}.T #map button.ok{background:#8cc06a}.T #map button.lock{background:#c3bbb0}
+.F #map button{border:0;background:#ffffffeb;color:#1f1c2c}.F #map button.ok{background:#dff2cd}.F #map button.lock{background:#ffffffb0}
+.R #map button.now{background:var(--btn);color:#fff}.F #map button.now{outline:5px solid #ffffff99}
+.R #map p{translate:none;width:max-content;max-width:29cqw;font-size:max(12px,3.8cqw);line-height:1.15;padding:3px 7px;color:#17131a}.R #map p.c{translate:-50% 0}.R #map p.l{translate:-100% -50%}.R #map p.r{translate:0 -50%;max-width:28.2cqw;padding:3px 4px}
+.T #map p{background:#f9d871;border:2.5px solid #140f12;border-radius:2px}.F #map p{background:#ffffffe6;border-radius:7px}
+.T #bubble{border-color:#140f12;border-radius:14px}.F #bubble{border-color:#fff;border-radius:14px}
+.T #bubble::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M17.5 3H15.5L2.5 11.5L15.5 19H17.5z' fill='%23fff'/%3E%3Cpath d='M15.5 3L2.5 11.5L15.5 19' fill='none' stroke='%23140f12' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")}.F #bubble::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M17.5 3H15.5L2.5 11.5L15.5 19H17.5z' fill='%23fff'/%3E%3Cpath d='M15.5 3L2.5 11.5L15.5 19' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.R.home #bubble.up{min-height:0;margin-bottom:13px}.R.home #bubble.up::after{left:calc(var(--tail) - 10px);top:auto;bottom:-18px;transform:rotate(-90deg)}
+.T #top button,.T #stars{border-color:#140f12;border-radius:7px;background:#fff6e0}.F #top button,.F #stars{border-color:#fff;border-radius:11px}.R #top #ba,.R #stars{background:#f9d871}.F #top #ba,.F #stars{border-color:#f9d871}
+/* a portrait next to the question; sizes for a figure of 400 × 460 and a tall one of 400 × 620 */
+.R #app:is(.play,.who,.look){grid-template-rows:minmax(252px,1fr) auto}.R #panel{padding-top:0}.R .plain #panel{padding-top:12px}
+.R #app:is(.play,.explain,.who,.look) #bubble{top:62px;bottom:auto;width:43%;right:12px}.R #app:is(.play,.explain,.who,.look) #bubble::after{bottom:auto;top:19px}
+.R #app:is(.play,.who,.look) #actor{height:376px;bottom:-138px;left:-84px}.R.tall #app:is(.play,.who,.look) #actor{height:690px;bottom:-480px;left:-88px}
+.R #app.explain #scene{height:182px}.R #app.explain #actor{height:270px;bottom:-98px;left:-50px}.R.tall #app.explain #actor{height:480px;bottom:-334px;left:-52px}
+.R .card{position:relative;z-index:1;background:var(--panel);padding:13px 16px 15px;margin-top:-14px}.R .plain .card{margin-top:4px}
+.T .card{border:4px solid #140f12;border-radius:6px;box-shadow:-4px 5px 0 #140f12}.F .card{border-radius:18px}
+.T #scene{border-bottom:5px solid #140f12}.T.home #scene{border:0}
+.R .play .keys{padding-top:14px}.R .play .keys button{background:var(--panel);height:56px}.R .play .keys .go{background:var(--btn)}
+.T .keys button,.T .big{border:3px solid #140f12;border-radius:6px;box-shadow:-3px 4px 0 #140f12}.F .keys button,.F .big{border-radius:12px;box-shadow:none}.R .big.y{background:#f9d871}
+.T :is(#box,#box2,.wares button,.pickers button,.score,.tabs button,.pickers svg,.seg,.seg button,.sm,.msg,.tip,.tiles div,.hard span){border-radius:5px}.F :is(.wares button,.pickers button,.score,.tabs button,.seg,.sm,.msg,.tip,.tiles div){border-radius:12px}
+.T #box{border-color:#140f12}.T #box:not(.ok){background:#f9d871}.T .prog i{border-radius:1px}.R .prog .ok{background:#4f9e3f}.R .prog .now{background:#f2c230}
+.R .task{font-variant-numeric:tabular-nums;margin:14px 0 6px}.T h1{font-family:Bangers,sans-serif;font-weight:400;letter-spacing:.02em}
+.T #mods button{border:3px solid #140f12;border-radius:7px}.F #mods button{border-radius:12px}
+.T .opts button{border:3px solid #140f12;border-radius:6px;box-shadow:-3px 4px 0 #140f12}.F .opts button{border-radius:12px;box-shadow:none}.T .after{border:4px solid #140f12;border-radius:6px}.F .after{border-radius:18px}
+.F .task small{font-size:14px}.F .opts.two button{font-size:18px}
+.R .pickers.who svg{background:var(--zsky)}
+/* a friend stands on the ground, which a portrait does not show: it moves up next to the shoulder, a bird is there already */
+.R .fr{transform-origin:0 0}.R #app:is(.play,.explain,.who,.look) .fr{transform:translate(345px,-150px)}.R.tall #app:is(.play,.explain,.who,.look) .fr{transform:translate(310px,-172px) scale(.6)}.R.R.tall #app .fr.own{transform:none}
+.R #app:is(.shop,.end) #actor{bottom:22px;left:7%}.R.tall #app:is(.shop,.end) #actor{left:5%}
+/* movement of the figures */
+.m-think .brw,.m-happy .brw{display:none}
+.R .fig .breath{transform-origin:200px 440px}.R .fig .tail{display:inline;transform-origin:120px 395px;animation-name:wag2}.R .fig .hd{transform-origin:225px 225px}.R .fig .eyes{transform-origin:250px 117px}
+.R .fig .jaw{transform-origin:270px 180px}.R .fig.talk .jaw{animation:jaw .22s ease-in-out infinite alternate}.R .fig .open{transform-origin:264px 178px}
+.R .m-think.fig .hd{transform:rotate(-7deg)}.R .m-happy.fig .all{animation:jump2 .5s 2}
+.R #map .a-sky{animation:sway 4s ease-in-out infinite alternate}
+@keyframes wag2{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}@keyframes jaw{from{transform:translateY(-9px)}}@keyframes jump2{50%{transform:translateY(-14px)}}
+@media(max-height:700px){.R.home #map:has(~#bubble.end) h1 small{display:none}.R #map h1{top:52px;font-size:7.6cqw}.T #map h1{font-size:9cqw}.R.home #bubble.up{padding:3px 8px;font-size:12.5px;line-height:1.15;margin-bottom:11px}.R #app:is(.play,.who,.look){grid-template-rows:minmax(182px,1fr) auto}.R #app:is(.play,.who,.look) #actor{height:270px;bottom:-98px;left:-50px}.R.tall #app:is(.play,.who,.look) #actor{height:480px;bottom:-334px;left:-52px}.R .play .keys button{height:45px}.R .play .keys{padding-top:10px}.R .task{margin:8px 0 2px}}
+/* dots above the keypad: a lower picture */
+@media(max-height:900px){.R #app.play.helped{grid-template-rows:minmax(150px,1fr) auto}.R #app.play.helped #actor{height:270px;bottom:-116px;left:-50px}.R.tall #app.play.helped #actor{height:480px;bottom:-352px;left:-52px}.R #app.play.helped #bubble{top:58px}}
+@media(max-height:700px){.R #app.play.helped{grid-template-rows:minmax(122px,1fr) auto}.R #app.play.helped #actor{height:220px;bottom:-98px}.R.tall #app.play.helped #actor{height:400px;bottom:-300px}.R #app.play.helped #bubble{top:auto;bottom:18px;width:54%}.R #app.play.helped .fr{display:none}}
