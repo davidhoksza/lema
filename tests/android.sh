@@ -9,6 +9,8 @@ run() { # am instrument returns zero even after a failure, the outcome text deci
 }
 adb shell pm list packages com.google.android.webview -f; adb shell dumpsys package com.google.android.webview | grep versionName | head -1
 adb shell settings put global hide_error_dialogs 1 # a slow emulator reports a stuck launcher
+# Play services update themselves on a fresh emulator and Android then kills every app that uses their fonts, ours included
+adb shell pm disable-user --user 0 com.google.android.gms; sleep 5
 adb install "$apk"; adb install "$test"
 run "OK first run"
 adb install -r "$apk"
