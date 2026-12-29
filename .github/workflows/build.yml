@@ -51,8 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # nejstarší s dost novým WebView a nejnovější, na který aplikace cílí
-          - { api: 30, target: google_apis }
+          # nejstarší emulátor s dost novým WebView a nejnovější Android, na který aplikace cílí
+          - { api: 34, target: google_apis }
           - { api: 36, target: google_apis }
     steps:
       - uses: actions/checkout@v7

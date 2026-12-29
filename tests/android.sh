@@ -12,6 +12,12 @@ adb install "$apk"; adb install "$test"
 run "OK prvni spusteni"
 adb install -r "$apk"
 run "OK po aktualizaci"
-adb shell am start -W -n "$app/io.github.davidhoksza.lema.MainActivity"; sleep 6; adb exec-out screencap -p > obrazky/cesta.png
+adb shell am start -W -n "$app/io.github.davidhoksza.lema.MainActivity"; sleep 12
+snimek() { # zmenšený obrázek jde i do záznamu, aby byl vidět bez stahování
+  adb exec-out screencap -p > "obrazky/$1.png"; sudo apt-get install -yq imagemagick >/dev/null 2>&1 || true
+  echo "OBRAZEK $1 $(convert "obrazky/$1.png" -resize 420x -quality 70 jpg:- | base64 -w0)"
+}
+snimek cesta
+adb shell input tap 260 2000; sleep 4; snimek klepnuti
 adb shell input keyevent KEYCODE_BACK; sleep 2
 if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$app"; then echo "Zpět aplikaci nezavřelo"; exit 1; fi
