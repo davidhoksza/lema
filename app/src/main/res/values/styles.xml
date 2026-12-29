@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Lema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:colorAccent">@color/sky</item>
+    </style>
+    <color name="sky">#22A7D6</color>
+</resources>

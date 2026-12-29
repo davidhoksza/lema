@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEMA</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<p id="old" hidden style="padding:40px 24px">Aplikace potřebuje novější systémovou součást Android System WebView. Aktualizujte ji prosím v Obchodě Play.<br><br>Please update Android System WebView in the Play Store.</p>
+<div id="app">
+<section id="scene">
+<svg id="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="sky" stroke="#2a1c14" stroke-width="4"></g></svg>
+<div id="map"></div>
+<svg id="actor" role="img"></svg>
+<div id="top"></div>
+<div id="bubble" role="status"></div>
+</section>
+<main id="panel"><div id="main"></div></main>
+</div>
+<script src="js/old.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

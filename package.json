@@ -1,0 +1,1 @@
+{"type":"module","private":true,"scripts":{"build":"node tools/build-avatars.mjs","test":"node tools/build-avatars.mjs --check && node --test tests/*.test.mjs"}}

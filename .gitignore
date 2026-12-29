@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# podpisový klíč nikdy do repozitáře
+*.jks
+*.keystore
+*.p12
+keystore.properties

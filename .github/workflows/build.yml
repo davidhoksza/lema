@@ -1,0 +1,109 @@
+name: Sestavení
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    # větve z tohoto repozitáře už sestavil push
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: node tests/e2e.mjs
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew lintDebug assembleDebug assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lema-zkouska
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+  android:
+    needs: apk
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # nejstarší s dost novým WebView a nejnovější, na který aplikace cílí
+          - { api: 30, target: google_apis }
+          - { api: 36, target: google_apis }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: lema-zkouska
+          path: apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          script: bash tests/android.sh apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: obrazky-${{ matrix.api }}
+          path: obrazky
+          if-no-files-found: ignore
+
+  # Značka v1.2.3: podepsané APK se přiloží k připravenému konceptu vydání (docs/vydani.md)
+  vydani:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [testy, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      KEYSTORE_BASE64: ${{ secrets.LEMA_KEYSTORE_BASE64 }}
+      LEMA_KEYSTORE_PASSWORD: ${{ secrets.LEMA_KEYSTORE_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Značka odpovídá verzi
+        run: grep -qx "lema.version=${GITHUB_REF_NAME#v}" gradle.properties
+      - name: Podepsané APK
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          export LEMA_KEYSTORE="$RUNNER_TEMP/lema.p12"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$LEMA_KEYSTORE"
+          ./gradlew assembleRelease
+          rm "$LEMA_KEYSTORE"
+          mv app/build/outputs/apk/release/app-release.apk "lema-$GITHUB_REF_NAME.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "lema-$GITHUB_REF_NAME.apk"
+      - run: gh release upload "$GITHUB_REF_NAME" "lema-$GITHUB_REF_NAME.apk"
