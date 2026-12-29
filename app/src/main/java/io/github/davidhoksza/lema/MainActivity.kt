@@ -59,6 +59,7 @@ class MainActivity : Activity() {
         }
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Používá se do Androidu 12, novější verze volají OnBackInvokedCallback")
     override fun onBackPressed() = back()
 
