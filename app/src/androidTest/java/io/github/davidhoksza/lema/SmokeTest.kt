@@ -79,6 +79,14 @@ class SmokeTest : Instrumentation() {
         // Back from a round leads to the path, not out of the app
         a.eval("lemaBack()")
         a.until("LEMA.S.scr==='home'")
+        // multiplying starts with four options
+        a.click("[data-sec=mul]")
+        a.click("[data-lv=\"0\"]")
+        a.until("document.querySelectorAll('[data-o]').length===4")
+        a.eval("document.querySelector('[data-o=\"'+LEMA.mode().answer(LEMA.S.q[0])+'\"]').click()")
+        a.until("LEMA.S.i===1")
+        a.eval("lemaBack()")
+        a.until("LEMA.S.scr==='home'")
         check(a.eval("LemaNative.savePackage('../x','{}')") == "false") { "package outside its folder" }
         check(a.eval("LemaNative.savePackage('rex','{}')&&LemaNative.packages()").contains("{}")) { "package was not saved" }
         a.eval("LemaNative.removePackage('rex')")
@@ -89,6 +97,7 @@ class SmokeTest : Instrumentation() {
         a.until("window.LEMA&&LEMA.S.scr==='home'")
         check(a.eval("Object.values(LEMA.doc.profiles)[0].name").contains("ja")) { "profile is missing" }
         check(a.eval("Object.keys(Object.values(LEMA.doc.profiles)[0].modes.S50.facts).length") == "1") { "question is missing" }
+        check(a.eval("Object.keys(Object.values(LEMA.doc.profiles)[0].modes.N100.facts).length") == "1") { "multiplication is missing" }
     }
 
     private fun saved() = File(targetContext.filesDir, "lema.json").readText()

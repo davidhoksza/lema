@@ -13,8 +13,8 @@ export function checkPack(p){
  for(const k of ['name','about','trail'])if(!both(p[k]))return k;
  for(const k of ['figure','goal','deco'])if(typeof p[k]!=='string'||!p[k])return k;
  if(!Array.isArray(p.palettes)||!p.palettes.length||!p.palettes.every(q=>/^[a-z0-9-]+$/.test(q.id)&&both(q.name)&&q.vars&&Object.entries(q.vars).every(([k,v])=>/^[a-z0-9]+$/.test(k)&&/^#[0-9a-f]{3,8}$/i.test(v))))return'palettes';
- if(!Array.isArray(p.kinds)||p.kinds.length<5)return'kinds';
- for(const k of p.kinds)if(!/^[a-z]+$/.test(k.id)||!both(k.name)||!both(k.pick)||!/^-?[\d.]+( -?[\d.]+){3}$/.test(k.box)||(k.rot&&!/^rotate\([-\d. ]+\)$/.test(k.rot))||!['figure','sky'].includes(k.layer)||!k.items?.length||!k.items.every(i=>both(i.name)&&typeof i.svg==='string'))return'kinds.'+k.id;
+ if(!Array.isArray(p.kinds)||p.kinds.filter(k=>!k.mode).length<5)return'kinds';
+ for(const k of p.kinds)if(!/^[a-z]+$/.test(k.id)||!both(k.name)||!both(k.pick)||!/^-?[\d.]+( -?[\d.]+){3}$/.test(k.box)||(k.rot&&!/^rotate\([-\d. ]+\)$/.test(k.rot))||(k.at&&!(Array.isArray(k.at)&&k.at.every(a=>/^[a-z]+\([-\d. ]+\)( [a-z]+\([-\d. ]+\))*$/.test(a))))||(k.mode&&!/^[A-Z]\w*$/.test(k.mode))||(k.rare!==undefined&&!Number.isInteger(k.rare))||!['figure','sky'].includes(k.layer)||!k.items?.length||!k.items.every(i=>both(i.name)&&typeof i.svg==='string'))return'kinds.'+k.id;
  for(const l of ['cs','en'])for(const k of LINES){const v=p.lines?.[l]?.[k];if(!Array.isArray(v)||!v.length||!v.every(s=>typeof s==='string'))return`lines.${l}.${k}`}
  if(p.music&&!(p.music.beat>=.1&&Array.isArray(p.music.notes)&&p.music.notes.every(Number.isFinite)))return'music';
  return''}

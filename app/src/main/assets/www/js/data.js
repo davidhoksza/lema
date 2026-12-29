@@ -1,16 +1,23 @@
 /* Saved data. One JSON document for the whole device, docs/data.md describes it and the rules for changes.
    Statistics counters are kept per device so that a future sync can simply add them up. */
-export const SCHEMA=1;
+export const SCHEMA=2;
 export const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
 const settings=()=>({lang:'cs',snd:true,music:false,vol:.7,round:10,updates:true,off:[]});
 export const newDoc=()=>({schema:SCHEMA,device:uid(),settings:settings(),pin:null,current:'',profiles:{}});
-export const newProfile=(name,t=Date.now())=>({name,created:t,updated:t,look:'B',avatar:'',modes:{},stats:{}});
-export const newWorld=()=>({stars:0,own:{},wear:{},gifts:{},cape:false,done:[],pal:''});
-export const newMode=()=>({avatar:'',start:0,facts:{},acc:{},pace:{},worlds:{}});
+export const newProfile=(name,t=Date.now())=>({name,created:t,updated:t,look:'B',avatar:'',section:'',worlds:{},modes:{},stats:{}});
+/** What an avatar of a child has, shared by all modes. */
+export const newWorld=()=>({stars:0,own:{},wear:{},gifts:{},cape:false,pal:''});
+/** Progress in a mode; done = completed levels by avatar. */
+export const newMode=()=>({hidden:false,start:0,easy:false,facts:{},know:{},acc:{},pace:{},done:{}});
 
 /* Migrations: STEPS[n] turns a document of version n into n+1. Never remove one, only add. */
-const STEPS={};
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const STEPS={
+ // 0.2.0: the avatar and its stars and items belong to the child and are shared by all modes, a mode keeps only the completed levels
+ 1(d){for(const p of Object.values(d.profiles)){if(!obj(p))continue;p.worlds=obj(p.worlds)?p.worlds:{};
+  for(const m of Object.values(obj(p.modes)?p.modes:{})){if(!obj(m))continue;p.avatar||=m.avatar||'';m.done={};
+   for(const[a,w]of Object.entries(obj(m.worlds)?m.worlds:{})){if(!obj(w))continue;const{done,...rest}=w;m.done[a]=Array.isArray(done)?done:[];p.worlds[a]??=rest}
+   delete m.avatar;delete m.worlds}}}};
 /** Reads saved text. Returns null if it is not LEMA data; rejects a newer version so as not to damage it. */
 export function readDoc(text){
  let d;try{d=JSON.parse(text)}catch{return null}
@@ -21,8 +28,9 @@ export function readDoc(text){
  if(!Array.isArray(d.settings.off))d.settings.off=[];
  for(const[id,p]of Object.entries(d.profiles)){if(!obj(p)){delete d.profiles[id];continue}
   d.profiles[id]=Object.assign(newProfile(''),p);const q=d.profiles[id];q.name=String(q.name);
-  if(!obj(q.modes))q.modes={};if(!obj(q.stats))q.stats={};
-  for(const[k,m]of Object.entries(q.modes)){q.modes[k]=Object.assign(newMode(),m);const w=q.modes[k].worlds;for(const a in w)w[a]=Object.assign(newWorld(),w[a])}}
+  for(const k of ['modes','stats','worlds'])if(!obj(q[k]))q[k]={};
+  for(const a in q.worlds)q.worlds[a]=Object.assign(newWorld(),q.worlds[a]);
+  for(const k in q.modes)q.modes[k]=Object.assign(newMode(),q.modes[k])}
  if(!d.profiles[d.current])d.current=Object.keys(d.profiles)[0]||'';
  return d}
 /** A backup is the whole document without the parent PIN. */

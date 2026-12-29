@@ -1,15 +1,14 @@
 /* Picture explanations for S50. Every way to the answer is a list of steps, each with a caption and a picture. Tens are blue, ones are orange. */
 import {t} from './i18n.js';
+import {g,pic} from './draw.js';
 const val=p=>p.op==='+'?p.a+p.b:p.a-p.b;
 const C={t:['var(--tens)','var(--tensb)'],o:['var(--ones)','var(--onesb)'],n:['var(--ink)','var(--soft)'],r:['#2a1c14','#ffd23b']};
-const g=(s,cur,h)=>s>cur?'':`<g${s===cur&&s?' class="new"':''}>${h}</g>`;
 const blocks=(v,x,y)=>{const t=Math.floor(v/10),o=v%10,w=t*6+(t&&o?4:0)+Math.min(o,5)*6;let h='',X=x-w/2;
  for(let i=0;i<t;i++)h+=`<rect x="${X+i*6+.5}" y="${y}" width="4.500" height="16" rx="1.500" fill="var(--tens)"/>`;X+=t*6+(t&&o?4:0);
  for(let i=0;i<o;i++)h+=`<circle cx="${X+(i%5)*6+3}" cy="${y+4+(i>4?8:0)}" r="2.600" fill="var(--ones)"/>`;return h};
 const node=(x,r,v,c)=>{const y=r*92+4,res=c==='r';return`<rect x="${x-32}" y="${y}" width="64" height="56" rx="14" fill="${C[c][1]}" stroke="${C[c][0]}" stroke-width="3"/><text x="${x}" y="${y+27}" font-size="25" style="${res?'fill:#2a1c14':''}">${v}</text>${res?'':blocks(v,x,y+34)}`+(res?`<text x="${x}" y="${y+47}" font-size="13" style="fill:#2a1c14">${t("w.result")}</text>`:'')};
 const link=(x1,r,x2,c)=>{const y=r*92+62,z=r*92+94;return`<path d="M${x1} ${y}C${x1} ${y+18} ${x2} ${z-18} ${x2} ${z}" fill="none" stroke="${C[c][0]}" stroke-width="5" stroke-linecap="round"/>`};
 const op=(x,r,s)=>`<text x="${x}" y="${r*92+41}" font-size="${s==='&'?18:28}">${s==='&'?t('w.and'):s}</text>`;
-const pic=(h,body)=>`<svg id="pic" viewBox="0 0 360 ${h}" role="img" aria-label="${t('w.pic')}">${body}</svg>`;
 
 function byTens(p){let{a,b,op:o}=p,aT=a-a%10,aO=a%10;const bT=b-b%10,bO=b%10,sub=o==='−';
  if(sub&&bO>aO){aT-=10;aO+=10}

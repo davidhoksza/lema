@@ -2,15 +2,16 @@
 
 LEarn Math with Avatar: an Android app in which primary school children practise arithmetic with an animated avatar. It works without internet, accounts or ads, and progress stays on the device.
 
-The first version contains the mode **S50**, adding and subtracting up to 50. Modes for multiplication and division will follow.
+It has two modules: **S50**, adding and subtracting up to 50, and **N100**, multiplying and dividing up to 100.
 
 ## Features
 
-- Five levels, from adding up to ten to two two-digit numbers, with missing numbers (17 + _ = 25) at the end of every round.
+- Adding and subtracting in five levels, from sums up to ten to two two-digit numbers, with missing numbers (17 + _ = 25) at the end of every round.
+- Multiplying and dividing in twelve levels, from × 1, 2, 5, 10 to division with a remainder. New rows start with a picture of dots and four options, later the child types the answer.
 - Spaced repetition: wrong and slow questions return more often, mastered ones only after several days.
 - After a second mistake a picture explanation, usually in more than one way, and a similar question a little later.
-- The avatars Punťa, Micka and Vichra, each with its own path, stars and thirty items.
-- Statistics by day, week, month and year, several children on one device, a parents section behind a PIN.
+- The avatars Punťa, Micka, Vichra and Orbit, each with its own path, stars and 66 items.
+- Statistics by day, week, month and year, several children on one device, a parents section behind a PIN where a module can be hidden or started at a higher level.
 - Czech (default) and English, two looks, phones and tablets with Android 8 or newer.
 
 ## Installing and updating

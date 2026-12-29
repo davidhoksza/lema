@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const J='../app/src/main/assets/www/js/';
-const [P,D,I,{default:S},K]=await Promise.all(['practice','data','i18n','s50','packs'].map(f=>import(J+f+'.js')));
+const [P,D,I,{default:S},K,{default:N}]=await Promise.all(['practice','data','i18n','s50','packs','n100'].map(f=>import(J+f+'.js')));
 
 test('S50: no number exceeds 50 and a question belongs to its level',()=>{
  for(let lv=0;lv<5;lv++)for(let i=0;i<4000;i++){const p=S.gen(lv,i%2),v=S.val(p);
@@ -19,6 +19,63 @@ test('explanations: every way ends with the right answer, in both languages',()=
    assert.ok(new RegExp(`(^|\\D)${S.answer(p)}(\\D|$)`).test(w.cap.at(-1)),S.text(p)+' | '+w.cap.at(-1));
    for(const m of all.matchAll(/(\d+(?: [+−] \d+)+) = (\d+)/g)){const n=m[1].replaceAll('−','-').split(' ');let v=+n[0];for(let j=1;j<n.length;j+=2)v+=n[j]==='+'?+n[j+1]:-n[j+1];assert.equal(v,+m[2],all)}
    for(let s=0;s<w.cap.length;s++)assert.ok(!/undefined|NaN/.test(w.draw(s)))}}}I.setLang('cs')});
+
+test('N100: every question belongs to its level, 10 × 10 is the largest',()=>{
+ const rows=[[1,2,5,10],[3,4],[6,7],[8,9]];
+ for(let lv=0;lv<12;lv++)for(let i=0;i<3000;i++){const p=N.gen(lv,i%5?i:undefined),a=N.answer(p),z=N.rest(p);
+  assert.equal(p.op,lv<6?'×':':');assert.ok(p.a<=100&&p.b<=10&&p.b>0&&N.val(p)<=100,JSON.stringify(p));assert.equal(z,lv===11);assert.equal(!!p.f,lv===5);
+  if(lv<4)assert.ok(rows[lv].includes(p.a)||rows[lv].includes(p.b));if(lv>5&&lv<10)assert.ok(rows[lv-6].includes(p.b));
+  if(z){const q=Math.floor(a/10),r=a%10;assert.ok(q>1&&r>0&&r<p.b);assert.equal(q*p.b+r,p.a)}
+  assert.deepEqual({...N.parse(N.key(p)),lv},p);assert.ok(String(a).length<=N.digits(p));
+  const s=N.similar(p);assert.notEqual(N.base(s),N.base(p));assert.equal(s.lv,lv);assert.ok(N.skill(s)===N.skill(p)||s.a===p.a||s.b===p.b,N.key(p)+' '+N.key(s))}});
+
+test('N100: four different options, one of them right',()=>{
+ for(let lv=0;lv<12;lv++)for(let i=0;i<2000;i++){const p=N.gen(lv),o=N.choices(p);assert.equal(new Set(o).size,4,N.key(p)+' '+o);assert.ok(o.includes(N.answer(p)));assert.ok(o.every(x=>x>0&&x<=100))}});
+
+test('N100: every way of explaining ends with the right answer and all its sums are true, in both languages',()=>{
+ const all=[];for(let a=1;a<=10;a++)for(let b=1;b<=10;b++)all.push({a,b,op:'×',f:'',lv:4},{a,b,op:'×',f:'a',lv:5},{a,b,op:'×',f:'b',lv:5},{a:a*b,b,op:':',f:'',lv:10});
+ for(let b=2;b<10;b++)for(let q=2;q<10;q++)for(let z=1;z<b;z++)all.push({a:q*b+z,b,op:':',f:'',lv:11});
+ const calc=s=>Function('return '+s.replaceAll('−','-').replaceAll('×','*'))();
+ for(const l of ['cs','en']){I.setLang(l);for(const p of all){const v=N.answer(p),z=N.rest(p);assert.ok(!/undefined|NaN/.test(N.dots(p)+N.dots(p,true)+N.explain(p)));
+  for(const w of N.ways(p)){const text=w.cap.join(' '),end=z?[Math.floor(v/10),v%10]:[v];assert.ok(!/undefined|NaN|\{\w+\}|\bn\.\w/.test(w.name+text),text);
+   for(const x of end)assert.ok(new RegExp(`(^|\\D)${x}(\\D|$)`).test(w.cap.at(-1)),N.text(p)+' | '+w.cap.at(-1));
+   for(const m of text.matchAll(/(\d+(?: [+−×] \d+)+) = (\d+)/g))assert.equal(calc(m[1]),+m[2],text);
+   for(let s=0;s<w.cap.length;s++)assert.ok(!/undefined|NaN/.test(w.draw(s)))}}}I.setLang('cs')});
+
+test('N100: rounds have no repeats and enough questions even for the narrowest levels',()=>{
+ for(const size of [10,12,15])for(let lv=0;lv<12;lv++)for(let i=0;i<60;i++){const M=D.newMode();M.acc[lv]=.5;
+  for(let j=0;j<i%10;j++)P.learn(M,N,N.gen(lv,0),false,3000,Date.now()-1000);
+  const r=P.buildRound(M,N,lv,size);assert.equal(r.length,size);assert.equal(new Set(r.map(N.base)).size,size)}});
+
+test('help: dots until two right answers, options until three, a mistake brings it back',()=>{
+ const M=D.newMode(),p=()=>({a:7,b:8,op:'×',f:'',lv:3}),see=()=>{const q=P.prepare(M,N,p());return[q.d,q.m]},go=ok=>P.learn(M,N,p(),ok,3000);
+ assert.deepEqual(see(),[true,'c']);go(true);go(true);assert.deepEqual(see(),[false,'c']);go(true);assert.deepEqual(see(),[false,'w']);go(false);assert.deepEqual(see(),[false,'c']);
+ // even a well known row gets help again after a few mistakes
+ for(let i=0;i<20;i++)go(true);for(let i=0;i<4;i++)go(false);assert.equal(see()[1],'c');for(let i=0;i<9;i++)go(true);assert.equal(see()[1],'w');M.easy=true;assert.equal(see()[1],'c');
+ assert.equal(P.prepare(M,S,S.gen(0)).m,undefined)});
+
+test('items: a multiplication level opens a kind, the matching division level its rare items',()=>{
+ const kinds=[{id:'a',items:[1,2,3],rare:2},{id:'b',items:[1,2,3],rare:2}],o=(done,j)=>[0,1,2].map(i=>P.itemOpen(kinds,j,done,i));
+ assert.deepEqual(o([],0),[false,false,false]);assert.deepEqual(o([0],0),[true,true,false]);assert.deepEqual(o([0],1),[false,false,false]);assert.deepEqual(o([0,2],0),[true,true,true]);assert.deepEqual(o([3],1),[true,true,true]);
+ // a gift never points to an item that is still closed
+ const M=D.newMode(),W=D.newWorld(),done=[],open=i=>P.itemOpen(kinds,0,done,i),good=Array(10).fill({r:'ok'});
+ for(let i=0;i<2;i++){assert.ok(!P.finish(M,W,done,0,good,kinds[0],open).full);assert.ok(!P.take(W,kinds[0],2,open,true));assert.ok(P.take(W,kinds[0],i,open,false))}
+ assert.ok(P.finish(M,W,done,0,good,kinds[0],open).full);assert.equal(W.gifts.a,0);assert.ok(!P.finish(M,W,done,2,good,kinds[0],open).full);assert.ok(P.take(W,kinds[0],2,open,false));
+ // a package without kinds for a mode lends its own
+ assert.deepEqual(P.kindsOf({kinds},'N100'),kinds)});
+
+test('data: progress saved by version 0.1.1 is kept',()=>{
+ // the file was written by the released app: two avatars, items, a chosen colour, mistakes, a PIN and a second child
+ const old=readFileSync(new URL('saved-0.1.1.json',import.meta.url),'utf8'),a=JSON.parse(old),d=D.readDoc(old);
+ assert.equal(a.schema,1);assert.equal(d.schema,D.SCHEMA);for(const k of ['device','pin','current','settings'])assert.deepEqual(d[k],a[k]);
+ assert.equal(Object.keys(d.profiles).length,2);
+ for(const[id,p]of Object.entries(a.profiles)){const q=d.profiles[id],m=p.modes.S50,n=q.modes.S50;assert.equal(q.name,p.name);assert.equal(q.look,p.look);assert.equal(q.avatar,m.avatar);assert.deepEqual(q.stats,p.stats);
+  for(const k of ['start','facts','acc','pace'])assert.deepEqual(n[k],m[k]);
+  for(const[av,w]of Object.entries(m.worlds)){const{done,...rest}=w;assert.deepEqual(n.done[av],done);assert.deepEqual(q.worlds[av],rest)}
+  assert.ok(!('worlds'in n)&&!('avatar'in n))}
+ assert.deepEqual(D.readDoc(JSON.stringify(d)),d);
+ // a backup made by the old version can be restored too
+ assert.deepEqual(D.restore(D.newDoc(),old).profiles,d.profiles)});
 
 test('round: size, no repeats, 70/30, missing numbers at the end',()=>{
  for(const size of [10,12,15])for(let lv=0;lv<5;lv++)for(let i=0;i<150;i++){const r=P.buildRound(D.newMode(),S,lv,size);
@@ -37,19 +94,19 @@ test('boxes: a mistake returns at once, a slow answer does not advance, mastered
  for(let i=0;i<9;i++)P.learn(M,S,p,true,3000,now);assert.equal(f().b,5)});
 
 test('levels cannot be skipped, a parent can move the start',()=>{
- const W=D.newWorld();assert.equal(P.frontier(W,0,5),0);assert.ok(!P.isOpen(W,0,5,1));
- W.done=[0,1];assert.equal(P.frontier(W,0,5),2);assert.ok(P.isOpen(W,0,5,0));assert.ok(!P.isOpen(W,0,5,3));
- assert.equal(P.frontier(D.newWorld(),3,5),3);W.done=[0,1,2,3,4];assert.equal(P.frontier(W,0,5),4)});
+ assert.equal(P.frontier([],0,5),0);assert.ok(!P.isOpen([],0,5,1));
+ assert.equal(P.frontier([0,1],0,5),2);assert.ok(P.isOpen([0,1],0,5,0));assert.ok(!P.isOpen([0,1],0,5,3));
+ assert.equal(P.frontier([],3,5),3);assert.equal(P.frontier([0,1,2,3,4],0,5),4)});
 
 test('rewards: a gift for every completion, a full collection gives stars, buying costs 5 stars',()=>{
- const M=D.newMode(),W=D.newWorld(),kind={id:'cap',items:[1,2]},good=Array(10).fill({r:'ok'}),bad=[...Array(7).fill({r:'ok'}),...Array(3).fill({r:'bad'})];
- let r=P.finish(M,W,0,bad,kind);assert.ok(!r.up);assert.equal(W.stars,2);assert.equal(W.gifts.cap,undefined);
- r=P.finish(M,W,0,good,kind);assert.ok(r.up);assert.equal(W.stars,6);assert.equal(W.gifts.cap,1);assert.deepEqual(W.done,[0]);
- assert.ok(P.take(W,kind,1,true));assert.equal(W.stars,6);assert.equal(W.gifts.cap,0);W.stars=4;
- assert.ok(!P.take(W,kind,0,true));W.stars=6;assert.ok(!P.take(W,kind,0,false));assert.ok(P.take(W,kind,0,true));assert.equal(W.stars,1);
- r=P.finish(M,W,0,good,kind);assert.ok(r.full);assert.equal(W.stars,7);
+ const M=D.newMode(),W=D.newWorld(),kind={id:'cap',items:[1,2]},done=[],all=()=>true,good=Array(10).fill({r:'ok'}),bad=[...Array(7).fill({r:'ok'}),...Array(3).fill({r:'bad'})];
+ let r=P.finish(M,W,done,0,bad,kind,all);assert.ok(!r.up);assert.equal(W.stars,2);assert.equal(W.gifts.cap,undefined);
+ r=P.finish(M,W,done,0,good,kind,all);assert.ok(r.up);assert.equal(W.stars,6);assert.equal(W.gifts.cap,1);assert.deepEqual(done,[0]);
+ assert.ok(P.take(W,kind,1,all,true));assert.equal(W.stars,6);assert.equal(W.gifts.cap,0);W.stars=4;
+ assert.ok(!P.take(W,kind,0,all,true));W.stars=6;assert.ok(!P.take(W,kind,0,all,false));assert.ok(P.take(W,kind,0,all,true));assert.equal(W.stars,1);
+ r=P.finish(M,W,done,0,good,kind,all);assert.ok(r.full);assert.equal(W.stars,7);
  // 9 out of 10 is enough, 8 is not
- assert.ok(P.finish(M,W,1,[...good.slice(1),{r:'bad'}],kind).up);assert.ok(!P.finish(M,W,1,[...good.slice(2),{r:'bad'},{r:'bad'}],kind).up)});
+ assert.ok(P.finish(M,W,done,1,[...good.slice(1),{r:'bad'}],kind,all).up);assert.ok(!P.finish(M,W,done,1,[...good.slice(2),{r:'bad'},{r:'bad'}],kind,all).up)});
 
 test('data: saving and loading, damaged, newer, and a backup without the PIN',()=>{
  const d=D.newDoc(),p=D.newProfile('Ája');d.profiles.x=p;d.current='x';d.pin={s:'1',h:'2'};p.modes.S50=D.newMode();
@@ -75,11 +132,11 @@ test('texts: Czech and English have the same keys and variables',()=>{
  assert.deepEqual(Object.keys(cs).sort(),Object.keys(en).sort());for(const k in cs)assert.equal(vars(cs[k]),vars(en[k]),k)});
 
 test('texts: every key in use exists',()=>{
- for(const f of ['app.js','s50-ways.js'])for(const m of readFileSync(new URL(J+f,import.meta.url),'utf8').matchAll(/\bt\(\s*'([\w.]+)'\s*[,)]/g))assert.ok(I.TEXTS.cs[m[1]],m[1])});
+ for(const f of ['app.js','s50-ways.js','n100.js','n100-ways.js','draw.js'])for(const m of readFileSync(new URL(J+f,import.meta.url),'utf8').matchAll(/\bt\(\s*'([\w.]+)'\s*[,)]/g))assert.ok(I.TEXTS.cs[m[1]],m[1])});
 
 test('avatar packages are valid and a broken one is rejected',()=>{
- for(const id of ['punta','micka','vichra']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url)));
-  assert.equal(K.checkPack(p),'');for(const k of p.kinds)assert.ok(k.layer==='sky'||p.figure.includes(`a-${k.id}"`),id+' '+k.id);
+ for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url)));
+  assert.equal(K.checkPack(p),'');assert.equal(P.kindsOf(p,'S50').length,5);assert.equal(P.kindsOf(p,'N100').length,6);assert.ok(P.kindsOf(p,'N100').every(k=>k.rare===4&&k.items.length===6));for(const k of p.kinds)assert.ok(k.layer==='sky'||p.figure.includes(`a-${k.id}"`),id+' '+k.id);
   const vars=Object.keys(p.palettes[0].vars).sort();for(const q of p.palettes)assert.deepEqual(Object.keys(q.vars).sort(),vars);
   assert.equal(K.checkPack({...p,id:'../x'}),'id');assert.equal(K.checkPack({...p,format:9}),'format');assert.ok(K.checkPack({...p,lines:{cs:p.lines.cs}}))}
  assert.deepEqual(K.mergePacks([{id:'a',version:2}],[{id:'a',version:1},{id:'b',version:1}]).map(p=>[p.id,p.builtin]),[['a',true],['b',false]]);

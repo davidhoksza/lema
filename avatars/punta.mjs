@@ -1,4 +1,5 @@
 import {P0,LN,at,PET,BOW,star5,fly,burst,LIGHT,DARK} from './shared.mjs';
+import {X,things} from './things.mjs';
 
 // Punťa's caps, glasses and scarves
 const capV=(a,b)=>CAP.replaceAll('#2f86e0',a).replaceAll('#ffd23b',b);
@@ -10,7 +11,8 @@ const friend=(n,k)=>[n,`<g class="fr">${at(-14,196,.92,PET[k])}</g>`];
 const figure=`<defs><clipPath id="hc"><path d="M85 105C85 55 115 35 150 35S215 55 215 105C215 150 190 172 150 172S85 150 85 105z"/></clipPath><clipPath id="bc"><path d="M108 160C80 200 68 250 84 282H216C232 250 220 200 192 160z"/></clipPath></defs>
 <ellipse cx="150" cy="286" rx="104" ry="11" fill="#0003"/>
 <g class="all"><g class="breath" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-<g class="tail"><path d="M206 266C246 268 268 238 256 202C252 190 238 194 239 206C241 226 230 240 208 240z" fill="#dc9140"/><path d="M256 202C252 190 238 194 239 206Q240 214 238 219Q250 222 258 216Q258 208 256 202z" fill="#fff1d8"/></g>
+<g class="a-kr"></g>
+<g class="tail"><path d="M206 266C246 268 268 238 256 202C252 190 238 194 239 206C241 226 230 240 208 240z" fill="#dc9140"/><path d="M256 202C252 190 238 194 239 206Q240 214 238 219Q250 222 258 216Q258 208 256 202z" fill="#fff1d8"/><g class="a-ms"></g></g>
 <path class="acc a-cape" d="M112 166C66 196 44 244 34 284Q66 270 92 284H212Q240 270 268 284C256 240 232 194 188 166z" fill="#2f63d0"/>
 <path d="M108 160C80 200 68 250 84 282H216C232 250 220 200 192 160z" fill="#dc9140"/>
 <g clip-path="url(#bc)" stroke="none"><path d="M196 150C200 210 206 250 188 290H240V150z" fill="#b86d25"/><ellipse cx="148" cy="212" rx="34" ry="50" fill="#fff1d8"/></g>
@@ -19,7 +21,7 @@ const figure=`<defs><clipPath id="hc"><path d="M85 105C85 55 115 35 150 35S215 5
 <path d="M112 214C108 240 108 256 104 268Q104 284 124 284T143 270V226M188 214C192 240 192 256 196 268Q196 284 176 284T157 270V226" fill="#dc9140"/>
 <path d="M107 263Q104 284 124 284T143 268Q124 256 107 263zM193 263Q196 284 176 284T157 268Q176 256 193 263z" fill="#fff1d8"/><path d="M119 275v7M130 275v7M170 275v7M181 275v7" stroke-width="3.5"/>
 <g><path d="M103 164Q150 196 197 164L194 180Q150 210 106 180z" fill="#d8342b"/><circle cx="150" cy="201" r="12" fill="#ffd23b"/></g>
-<g class="a-sc"></g>
+<g class="a-sc"></g><g class="a-bo"></g><g class="a-md"></g>
 <g class="hd">
 <path d="M85 105C85 55 115 35 150 35S215 55 215 105C215 150 190 172 150 172S85 150 85 105z" fill="#dc9140"/>
 <g clip-path="url(#hc)" stroke="none"><path d="M194 40C206 90 200 140 160 176H230V40z" fill="#b86d25"/><path d="M142 30Q150 76 134 104C98 112 96 160 124 176H176C204 160 202 112 166 104Q150 76 160 30z" fill="#fff1d8"/><ellipse cx="184" cy="95" rx="24" ry="29" fill="#6a3516" transform="rotate(-12 184 95)"/></g>
@@ -33,8 +35,8 @@ const figure=`<defs><clipPath id="hc"><path d="M85 105C85 55 115 35 150 35S215 5
 <g class="open"><path d="M127 136Q150 146 173 136Q172 168 150 168T127 136z" fill="#7c1b1b"/><path d="M137 156Q150 146 163 156Q160 178 150 178T137 156z" fill="#ff8a8a" stroke-width="4"/></g>
 <path d="M134 114Q150 106 166 114Q166 129 150 131Q134 129 134 114z" fill="#2a1c14"/><path d="M143 116q5-3 9-2" stroke="#fff" stroke-width="3.500" fill="none"/>
 <g class="a-gl"></g>
-<g class="a-cap"></g>
-</g></g></g><g class="a-fr" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></g>`;
+<g class="a-cap"></g><g class="a-kv"></g>
+</g></g></g><g class="a-fr" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></g><g class="a-hr"></g>`;
 
 const kinds=[
 {k:'cap',en:{"n": "Caps", "a": "a cap", "v": ["Blue cap", "Red cap", "Green cap", "Crown", "Wizard hat", "Cowboy hat"]},n:'Čepice',a:'čepici',b:'78 -14 184 98',v:[['Modrá kšiltovka',capV('#2f86e0','#ffd23b')],['Červená kšiltovka',capV('#d8342b','#fff')],['Zelená kšiltovka',capV('#3da35a','#ff9d2e')],
@@ -52,9 +54,16 @@ const kinds=[
  ['Motýlci',fly(250,310,'#ff8fb3')+fly(330,270,'#ffd23b')+fly(392,340,'#8fd0ff')],
  ['Ohňostroj',burst(256,320,48,'#ffd23b')+burst(340,278,52,'#ff6b8f')+burst(400,350,36,'#d9fffb')],
  ['Létající talíř',P0('M262 330L226 420H398L362 330z','#fff6a8','stroke="none" opacity=".6"')+P0('M264 290Q268 240 312 240Q356 240 360 290z','#a5e5ee')+P0('M204 306Q230 276 312 276Q394 276 420 306Q394 338 312 338Q230 338 204 306z','#9a8fd0')+LN('M250 310h.1M292 316h.1M334 316h.1M376 310h.1','#ffd23b',14)]]}];
+kinds.push(
+things('bo',X.bo,'-56 -44 108 80',['translate(122 262) scale(.68)','translate(172 262) scale(.68)'],['Botičky','botičky','Červené holínky','Modré tenisky','Žluté holínky','S puntíky','Kosmické boty','Okřídlené boty'],['Boots','boots','Red wellies','Blue trainers','Yellow wellies','With dots','Space boots','Winged boots']),
+things('md',X.md,'-44 -54 88 98',['translate(150 216) scale(.68)'],['Medaile','medaili','Hvězda','Tlapka','Srdce','Rozeta s bleskem','Diamant','Duhová rozeta'],['Medals','a medal','Star','Paw','Heart','Lightning rosette','Diamond','Rainbow rosette']),
+things('hr',X.hr,'-56 -56 112 112',['translate(264 262) scale(.6)'],['Hračky','hračku','Míček','Kostička','Létající talíř','Kachnička','Autíčko','Raketa'],['Toys','a toy','Ball','Bone','Frisbee','Rubber duck','Toy car','Rocket']),
+things('kv',X.kv,'-50 -50 100 100',['translate(96 56) scale(.56)'],['Květiny','květinu','Kopretina','Růže','Slunečnice','Čtyřlístek','Ledová vločka','Zlatá hvězda'],['Flowers','a flower','Daisy','Rose','Sunflower','Four-leaf clover','Snowflake','Gold star']),
+things('ms',X.ms,'-54 -34 108 88',['translate(247 204) rotate(20) scale(.42)'],['Mašle','mašli','Červená','Modrá','Žlutá','Fialová','Zlatá s rolničkou','Duhová'],['Bows','a bow','Red','Blue','Yellow','Purple','Gold with a bell','Rainbow']),
+things('kr',X.kr,'-116 -98 232 160',['translate(150 214) scale(1.22)'],['Křídla','křídla','Motýlí','Andělská','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','Angel','Bat','Dragon','Fire','Rainbow']));
 
 export default {
-id:'punta',version:1,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+id:'punta',version:2,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
 name:{cs:'Punťa',en:'Punťa'},
 forms:{cs:{acc:'Punťu',ins:'Punťou'}},
 about:{cs:'Roztomilý pes, cesta k boudě',en:'A cute dog on the way to his kennel'},

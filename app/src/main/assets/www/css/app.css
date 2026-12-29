@@ -91,7 +91,8 @@ u{text-decoration:none;display:inline-block;background:var(--btn);color:var(--at
 .strips button:nth-child(4n+2),.strips button:nth-child(4n+3){--c:polygon(14px 0,100% 0,100% 100%,0 100%);padding:12px 14px 10px 24px;margin-left:-10px}
 .strips button:nth-child(3){--c:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);padding:12px 24px 10px 15px;margin-left:0}
 .strips button:nth-child(4){--c:polygon(0 0,100% 0,100% 100%,14px 100%);padding:12px 14px 10px 24px;margin-left:-10px}
-.strips button:nth-child(5){--c:polygon(0 0,100% 0,100% 100%,0 100%);grid-column:span 2;min-height:92px;padding:12px 16px}
+.strips.n5 button:nth-child(5){--c:polygon(0 0,100% 0,100% 100%,0 100%);grid-column:span 2;min-height:92px;padding:12px 16px}
+.strips.n6 .goal{top:auto;bottom:30px;right:14px;width:34px;height:36px}
 .strips button::before,.strips button::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--c);background:#2a1c14}
 .strips button::after{inset:5px;background:radial-gradient(circle,#fff6 2.600px,#fff0 3.200px) 0 0/14px 14px,var(--f)}
 .strips .now{--f:#ffd23b}.strips .ok{--f:#8fe07a}.strips .lock{--f:#cfc8c0}
@@ -110,8 +111,8 @@ h1 small{display:block;font-size:17px;font-weight:700;line-height:1.3}
 #map button{position:absolute;translate:-50% -50%;width:66px;height:66px;border:4px solid #2a1c14;border-radius:50%;background:#fff;color:#2a1c14;font-size:30px;font-weight:800;line-height:1}
 #map button.ok{background:#8fe07a}#map button.now{background:#ffd23b}#map button:hover{scale:1.08}
 #map p{position:absolute;translate:-50% 0;width:148px;text-align:center;background:var(--panel);border-radius:12px;padding:3px 6px;font-size:14px;line-height:1.2}
-.home #actor{height:16%;bottom:auto}
-.home #bubble{min-height:56px;right:auto;bottom:auto;font-size:15px;line-height:1.2;padding:7px 10px;border-radius:16px;z-index:1;pointer-events:none}.home #bubble::after{bottom:auto;top:14px}
+.home #actor{height:16%;bottom:auto;pointer-events:none}
+.home #bubble{min-width:104px;min-height:56px;right:auto;bottom:auto;font-size:15px;line-height:1.2;padding:7px 10px;border-radius:16px;z-index:1;pointer-events:none}.home #bubble::after{bottom:auto;top:14px}
 .home #bubble.flip::after{left:auto;right:-17px;transform:scaleX(-1)}
 #map button.lock{background:#cfc8c0;color:#5a4d44}#map button svg{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;padding:4px;background:#fff;border:3px solid #2a1c14;border-radius:50%}#map button.lock:hover{scale:1}
 .home #panel{padding:12px 16px 20px}.home .row{margin-top:0}.home .mute{color:var(--onlawn)}
@@ -199,3 +200,38 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 .lnk{color:inherit}.sound .opt{border:0}
 #app.plain #panel{padding-top:12px}
 @media(max-width:380px){.explain .tabs{gap:4px}.explain .tabs button{padding:0 7px;font-size:13px}.strips i{font-size:19px}}
+/* ---- sections of the modes above the level selection ---- */
+#mods{display:none;position:relative;z-index:3;zoom:var(--z,1);gap:6px;justify-content:center;background:var(--panel);margin-top:calc(-1*var(--it,0px)/var(--z,1));padding:calc(8px + var(--it,0px)/var(--z,1)) 12px 8px}
+.tabbed #mods{display:flex}
+#mods button{flex:0 1 160px;min-height:46px;border-radius:14px;background:var(--soft);font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}
+#mods [aria-pressed=true]{background:var(--btn);color:var(--at)}
+.D #mods button{border:3px solid #2a1c14;border-radius:7px}
+.tabbed #app{min-height:calc(100% - 62px)}
+.tabbed.home #app{max-width:min(500px,calc((var(--vh,900px) - 158px)*.59))}
+/* ---- multiplying: dots, options, the second box ---- */
+body{--rest:#d8342b}
+.dots{display:block;width:100%;max-width:380px;height:auto;margin:2px auto 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 4px 4px}
+.opts button{min-height:64px;border-radius:18px;background:var(--panel);color:var(--ink);font-size:32px;font-weight:800;line-height:1;box-shadow:0 4px 0 color-mix(in srgb,var(--soft),#000 24%)}
+.opts.two button{font-size:22px}
+.opts button:active{transform:translateY(4px);box-shadow:none}
+.opts .ok{background:#c9f2b8;color:#17501a;box-shadow:0 0 0 4px #3d9a2c}.opts .x{opacity:.45;text-decoration:line-through}
+.D .opts button{border:3px solid #2a1c14;border-radius:9px}
+.after{background:var(--panel);border-radius:22px;margin-top:14px;padding:10px;display:grid;align-content:center}.after.w{min-height:250px}.after.c{min-height:138px}
+.after p{text-align:center;font-size:18px}
+.D .after{border:3px solid #2a1c14;border-radius:9px}
+.tip{display:block;margin:-2px auto 0;min-height:44px;padding:0 20px;border-radius:22px;background:var(--soft);font-size:16px;font-weight:700}
+.D .play .tip{background:#fff}
+#app .task.two{font-size:clamp(33px,9.6vw,48px);gap:.2em}.task small{font-size:17px;font-weight:700}
+#box2{display:inline-grid;place-items:center;min-width:1.3em;height:1.25em;border:4px solid var(--ones);border-radius:16px;background:var(--onesb);padding-top:.06em}.two #box{min-width:1.3em}
+#box2.ok{border-color:#3d9a2c;background:#c9f2b8;color:#17501a}#box2.no{animation:shake .4s}.D .play #box2{background:#fff;color:#2a1c14;border-color:#2a1c14}
+/* the comic question and the answer below it are always on yellow */
+.D .play .dots{--ink:#2a1c14;--tens:#1763c6;--ones:#c44a00;--rest:#96201a}.D .play .after{background:#ffd23b;color:#2a1c14}
+.wares .rare{border-color:#e0a52c}.wares .rare[aria-pressed=true]{border-color:var(--btn)}
+#app .kinds button{padding:0 4px}
+.mod{padding:8px 0 2px}.kid .mod+.mod{border-top:2px dashed var(--soft)}
+.opt.many{display:block;padding:4px 0}.many .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));margin-top:4px}
+@media(max-height:700px){.opts button{min-height:52px}.opts{padding-top:10px}}
+.helped .dots{max-height:calc(var(--vh)*.14)}
+@media(max-height:900px){#app.helped{grid-template-rows:minmax(150px,1fr) auto}}@media(max-height:700px){#app.helped{grid-template-rows:minmax(122px,1fr) auto}#app.helped #bubble{bottom:2px;font-size:14px;line-height:1.2;padding:5px 12px;min-height:60px}}
+@media(max-height:700px){#map h1{font-size:23px;top:56px}#map h1 small{font-size:14px}.home #bubble{font-size:13.5px;padding:5px 9px}}
