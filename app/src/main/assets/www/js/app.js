@@ -1,4 +1,4 @@
-/* Obrazovky a průběh hry. Pravidla výuky jsou v practice.js, módy v s50.js, uložená data v data.js. */
+/* Screens and game flow. Teaching rules are in practice.js, modes in s50.js, saved data in data.js. */
 import * as D from './data.js';
 import * as X from './practice.js';
 import * as N from './platform.js';
@@ -7,7 +7,7 @@ import {t,tn,pick2,setLang,lang} from './i18n.js';
 import {parsePack,mergePacks} from './packs.js';
 import {SND,sound} from './sound.js';
 
-/* Nový mód = nový záznam tady. Rozhraní módu je vidět v s50.js. */
+/* A new mode is a new entry here. See s50.js for the interface of a mode. */
 const MODES={S50};
 const $=i=>document.getElementById(i),pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -16,7 +16,7 @@ const STAR='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 
 const LOCK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#2a1c14" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#2a1c14"/></svg>';
 const BACK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/* ---- stav ---- */
+/* ---- state ---- */
 let doc,packs=[],update='',adult=false,paused=null,modeId='S50',nextT,talkT,last='',shown='';
 const S0={scr:'home',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,prev:null,msg:'',ask:null};
 let S={...S0};
@@ -24,7 +24,7 @@ const mode=()=>MODES[modeId],kid=()=>doc.profiles[doc.current],set=()=>doc.setti
 const M=()=>kid().modes[modeId]??=D.newMode();
 const enabled=()=>{const on=packs.filter(p=>!set().off.includes(p.id));return on.length?on:packs};
 const pack=()=>enabled().find(p=>p.id===(kid()&&M().avatar))||enabled()[0];
-/* postup, hvězdičky, doplňky i barvy má každý avatar vlastní */
+/* every avatar has its own progress, stars, items and colours */
 const W=()=>M().worlds[pack().id]??=D.newWorld();
 const form=(p,k)=>esc(p.forms?.[lang]?.[k]??pick2(p.name));
 const palette=()=>pack().palettes.find(p=>p.id===(kid()&&W().pal))||pack().palettes[0];
@@ -37,7 +37,7 @@ const hello=()=>pack().lines[lang].hello[0];
 const go=(scr,o={})=>{clearTimeout(nextT);S={...S0,scr,say:S.say,...o};draw(1)};
 const home=()=>go('home',{say:hello()});
 
-/* ---- čas na příklad: měří se potichu, jen když je příklad vidět ---- */
+/* ---- time per question: measured silently, only while the question is visible ---- */
 let spent=0,since=0;
 const tick=on=>{if(since)spent+=performance.now()-since;since=on?performance.now():0};
 const resume=()=>{if(S.scr!=='play')return;if(S.fb==='ok')nextT=setTimeout(next,1200);else tick(true)};
@@ -46,7 +46,7 @@ document.addEventListener('visibilitychange',()=>{tick(!document.hidden&&S.scr==
 const noise=()=>sound(set(),pack().music);
 const talk=(k,mood)=>{let s;const T=pack().lines[lang][k];do s=pick(T);while(s===last&&T.length>1);last=s;S.say=s;S.mood=mood||'';look();$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');$('actor').classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>$('actor').classList.remove('talk'),s.length*45)};
 
-/* ---- výběr levelu: cesta (vzhled B), nebo komiksová okénka (vzhled D) ---- */
+/* ---- level selection: a path (look B) or comic panels (look D) ---- */
 const TRAIL='M80 600C200 600 305 590 295 520S85 500 95 430S305 410 295 340S100 320 110 250S220 200 262 205',STOPS=[[80,600],[295,520],[95,430],[295,340],[110,250]];
 const goalIcon=()=>`<svg class="goal" viewBox="-4 -4 176 192" aria-hidden="true">${pack().goal}</svg>`;
 const onPath=()=>S.scr==='home'&&kid().look==='B';
@@ -54,18 +54,18 @@ const lvName=i=>t(`${modeId}.${i}`),state=i=>W().done.includes(i)?'done':i===fro
 const title=()=>`<h1>${esc(pick2(pack().trail))}<small>${t('home.playing',{ins:form(pack(),'ins')})}</small></h1>`;
 function map(){const p=pack(),cur=front();
  $('map').innerHTML=`<svg viewBox="0 0 390 660" aria-hidden="true"><path d="M-2000-400H2400V300H-2000z" fill="var(--sky2)"/><path d="M-2000 190H0Q90 150 200 172T390 160H2400V400H-2000z" fill="var(--hill)"/><path d="M-2000 320H0Q190 270 390 320H2400V662H-2000z" fill="var(--lawn)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${TRAIL}" stroke="#2a1c14" stroke-width="50"/><path d="${TRAIL}" stroke="var(--path)" stroke-width="42"/></g><g transform="translate(226 100) scale(.62)">${p.goal}</g>${[[28,400,.8],[362,250,.8],[352,452,.75],[26,540,.7],[350,640,.8]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">${p.deco}</g>`).join('')}</svg>${title()}`+STOPS.map(([x,y],i)=>{const s=state(i);return`<p style="left:${(i%2?300:84)/3.9}%;top:calc(${y/6.6}% + 36px)">${lvName(i)}</p><button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}" style="left:${x/3.9}%;top:${y/6.6}%" aria-label="${t('lv.title',{n:i+1,t:lvName(i)})}, ${t('lv.'+s)}">${i+1}${s==='locked'?LOCK:''}</button>`}).join('');
- // postava stojí u aktuálního levelu a bublina hned vedle ní
+ // the figure stands at the current level with the bubble right next to it
  const[x,y]=STOPS[cur],R=cur%2,b=$('bubble').style,w=p.place.w,dx=R?x-33-w:x+30;
  Object.assign($('actor').style,{top:(y-p.place.up)/6.6+'%',left:dx/3.9+'%'});
  Object.assign(b,{top:(R?y-26:y-4)/6.6+'%',left:(R?8:dx+w)/3.9+'%',width:(R?dx-8:382-w-dx)/3.9+'%'});$('bubble').className=R?'flip':''}
 const strips=()=>`${title()}<div class="strips">${mode().levels.map((e,i)=>{const s=state(i);return`<button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}"><span><b>${t('lv',{n:i+1})}</b>${lvName(i)}</span><i>${s==='locked'?LOCK:e}</i>${i===levels()-1?goalIcon():''}<small>${s==='open'?'':t('lv.'+s)}</small></button>`}).join('')}</div>`;
 
-/* ---- doplňky ---- */
+/* ---- items ---- */
 const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!avail(k)||w.stars<5);
 return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}><svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):avail(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 const closet=()=>{const k=kinds()[S.kind],g=W().gifts[k.id],n=lvOf(k)+1;return`<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${kinds().map((x,j)=>`<button data-kind="${j}" aria-pressed="${j===S.kind}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${W().gifts[x.id]?' <u>'+W().gifts[x.id]+'</u>':''}</button>`).join('')}</div><p class="mute">${g?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n})}</p>${wares(k)}`};
 
-/* ---- díly obrazovek ---- */
+/* ---- screen parts ---- */
 const bar=(h,to='menu')=>`<div class="bar"><button data-go="${to}" aria-label="${t('back')}">${BACK}</button><h1>${h}</h1></div>`;
 const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,n])=>`<button data-set="${act}:${v}" aria-pressed="${String(v)===String(cur)}">${n}</button>`).join('')}</div>`;
 const onoff=(act,on,label)=>seg(act,[[1,t('on')],[0,t('off')]],on?1:0,label);
@@ -125,9 +125,9 @@ parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new
 <div class="sec"><h2>${t('par.data')}</h2><p class="mute">${t('par.dataNote')}</p><div class="acts"><button class="sm" data-act="backup">${t('par.backup')}</button><button class="sm" data-act="restore">${t('par.restore')}</button></div></div>
 <div class="sec"><h2>${t('par.version',{v:esc(N.version())})}</h2><div class="opt"><span>${t('par.updates')}</span>${onoff('updates',set().updates,t('par.updates'))}</div><p class="mute">${t('par.updatesNote')}</p></div>`};
 
-/* ---- kreslení ---- */
-// kopie postavy: vlastní id, aby se výřezy dvou kreseb na stránce nepletly
-const own=p=>Object.entries(p.palettes[0].vars).map(([k,v])=>`--${k}:${v}`).join(';'); // postava ve svých barvách mimo svůj svět
+/* ---- drawing ---- */
+// copies of a figure get their own ids so that clip paths of two drawings do not clash
+const own=p=>Object.entries(p.palettes[0].vars).map(([k,v])=>`--${k}:${v}`).join(';'); // a figure in its own colours outside its world
 const figure=(p,x)=>p.figure.replace(/(id="|url\(#|href="#)(\w+)/g,`$1${x}-${p.id}-$2`);
 const dress=()=>{const w=kid()?W():D.newWorld();$('sky').innerHTML='';for(const k of kinds()){const h=k.items[w.wear[k.id]]?.svg||'';if(k.layer==='sky'){if(h)$('sky').innerHTML=h}else{const e=$('actor').querySelector('.a-'+k.id),id=k.id+(w.wear[k.id]??'');if(e&&e.dataset.v!==id){e.dataset.v=id;e.innerHTML=h}}}};
 const dark=c=>{const n=parseInt(c.length<5?c.slice(1,4).replace(/./g,'$&$&'):c.slice(1,7),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<140};
@@ -143,12 +143,12 @@ function draw(top){tick(S.scr==='play'&&!S.fb&&!S.tries&&!document.hidden);
  $('main').innerHTML=(S.scr==='home'||S.scr==='play'?SCR[S.scr]():`<div class="card">${SCR[S.scr]()}</div>`)+(S.ask?`<div id="ask" role="alertdialog" aria-modal="true"><div class="card"><p>${S.ask.text}</p><div class="row"><button class="big y" data-act="no">${t('cancel')}</button><button class="big" data-act="yes">${S.ask.yes}</button></div></div></div>`:'');
  $('actor').style.top=$('actor').style.left='';$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else $('map').innerHTML='';look();
  if(top)scrollTo(0,0);if(S.scr==='explain')$('pri').focus({preventScroll:true})}
-// na tabletu se celá aplikace zvětší, aby využila výšku i šířku
+// on a tablet the whole app is scaled up to use the height and width
 function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px')}
 window.lemaInsets=(a,b,c,d)=>{[['t',a],['r',b],['b',c],['l',d]].forEach(([k,v])=>document.documentElement.style.setProperty('--i'+k,v+'px'));fit()};
 addEventListener('resize',fit);
 
-/* ---- průběh kola ---- */
+/* ---- round ---- */
 function start(lv){paused=null;spent=since=0;go('play',{lv,q:X.buildRound(M(),mode(),lv,set().round)});talk('start')}
 function next(){clearTimeout(nextT);if(S.demo)return home();
  if(S.i+1>=S.q.length){S.res=X.finish(M(),W(),S.lv,S.q,kindOf(S.lv));save();S.scr='end';S.fb='';draw(1);SND.win();return talk(S.res.up?'up':'end','happy')}
@@ -181,12 +181,12 @@ function press(k){
  if(k==='go'){if(S.typed.length===4)pinDone();return}
  S.typed=k==='del'?S.typed.slice(0,-1):(S.typed+k).slice(0,4);SND.key();document.querySelector('.pips').outerHTML=pips();if(S.typed.length===4)pinDone()}
 
-/* ---- akce ---- */
+/* ---- actions ---- */
 const say=m=>{S.msg=m;S.ask=null;draw(1)};
 const ask=(text,yes,act)=>{S.ask={text,yes,act};draw()};
 const loadPacks=async()=>{const base=new URL('../avatars/',import.meta.url),ids=await(await fetch(new URL('index.json',base))).json(),b=[],own=[];
  for(const id of ids)b.push(parsePack(await(await fetch(new URL(id+'.lema',base))).text()));
- for(const x of N.importedPacks())try{own.push(parsePack(x))}catch(e){console.warn('balíček',e.message)}
+ for(const x of N.importedPacks())try{own.push(parsePack(x))}catch(e){console.warn('package',e.message)}
  packs=mergePacks(b,own);let st=$('packcss');if(!st){st=document.createElement('style');st.id='packcss';document.head.append(st)}st.textContent=packs.map(p=>p.css||'').join('\n');shown=''};
 async function restoreFrom(){const f=await N.openFile();if(!f.ok)return f.data==='cancel'?draw():say(t('par.fileBad'));
  try{const d=D.restore(doc,f.data);doc=d;setLang(set().lang);paused=null;save();return true}catch(e){say(t(e.message==='newer'?'par.newer':'par.restoreBad'))}}
@@ -206,7 +206,7 @@ const ACT={
  import:async()=>{const f=await N.openFile();if(!f.ok)return f.data==='cancel'?0:say(t('par.fileBad'));let p;try{p=parsePack(f.data)}catch(e){return say(t('par.importBad',{e:esc(e.message)}))}
   if(!N.savePack(p.id,f.data))return say(t('par.fileBad'));set().off=set().off.filter(x=>x!==p.id);save();await loadPacks();say(t('par.imported',{n:esc(pick2(p.name))}))},
  unpack:async id=>{N.removePack(id);await loadPacks();paused=null;say('')},
- backup:async()=>{const r=await N.saveFile(`lema-zaloha-${D.dayKey()}.json`,D.backupText(doc));if(r.ok)say(t('par.backupOk'));else if(r.data!=='cancel')say(t('par.fileBad'))},
+ backup:async()=>{const r=await N.saveFile(`lema-backup-${D.dayKey()}.json`,D.backupText(doc));if(r.ok)say(t('par.backupOk'));else if(r.data!=='cancel')say(t('par.fileBad'))},
  restore:()=>ask(t('par.restoreAsk'),t('par.restoreYes'),async()=>{S.ask=null;if(await restoreFrom())say(t('par.restoreOk'))}),
  restore0:async()=>{if(await restoreFrom())begin()},
  get:()=>N.openReleases(),yes:()=>S.ask?.act(),no:()=>{S.ask=null;draw()}};
@@ -221,7 +221,7 @@ function change(k,v){const s=set();
 function buy(d){const[k,n]=d.split(':'),i=+n,kind=kinds().find(x=>x.id===k),w=W();if(!X.take(w,kind,i,avail(kind)))return;
  const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();document.querySelector(`[data-buy="${d}"]`).focus({preventScroll:true});if(!on){SND.ok();talk('wear','happy')}}
 function who(id){if(id===M().avatar)return ACT.back();const first=!M().avatar;
- // starý avatar odběhne, nový přiběhne už do svého světa
+ // the old avatar runs off, the new one runs into its own world
  if(!first)$('actor').classList.add('leave');paused=null;clearTimeout(nextT);
  nextT=setTimeout(()=>{M().avatar=id;save();home();noise();const c=$('app').classList;c.add('enter');setTimeout(()=>c.remove('enter'),900);SND.win()},calm||first?0:420)}
 const goto=k=>{if(k!=='parents'&&k!=='pin')adult=false;
@@ -248,7 +248,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('button')?.datase
 document.addEventListener('change',e=>{if(e.target.id==='vol'){set().vol=+e.target.value;save();noise();SND.ok()}});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.id==='name'){if(e.key==='Enter')document.querySelector('[data-act=name],[data-act=rename]').click();return}
  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter'&&S.scr==='play'&&!e.target.closest?.('#top,.head')){e.preventDefault();if(!e.repeat)press('go')}});
-/** Tlačítko nebo gesto Zpět v Androidu. */
+/** The Android back button or gesture. */
 window.lemaBack=()=>{if(S.ask)return ACT.no();
  if(S.scr==='home'||S.scr==='hi'&&!doc.current||S.scr==='kids'&&!S.prev||S.scr==='who'&&!M().avatar)return N.exit();
  if(S.scr==='play'||S.scr==='explain')return S.demo?home():ACT.quit();
@@ -256,7 +256,7 @@ window.lemaBack=()=>{if(S.ask)return ACT.no();
  if(S.scr==='who')return ACT.back();
  goto(/stats|look|kids|pin|parents/.test(S.scr)?'menu':'home')};
 
-/* ---- spuštění ---- */
+/* ---- start ---- */
 function begin(){const n=Object.keys(doc.profiles).length;if(!n)return go('hi');if(n>1)return go('kids');M().avatar?home():go('who',{say:hello()})}
 async function checkUpdate(){if(!set().updates)return;const r=await N.latest();if(!r.ok)return;const num=v=>/^v?\d+(\.\d+)*$/.test(v)?v.replace(/^v/,'').split('.').map(Number):null,a=num(r.data),b=num(N.version());if(!a||!b)return;
  for(let i=0;i<3;i++){const x=(a[i]||0)-(b[i]||0);if(x<0)return;if(x>0){update=r.data.replace(/^v/,'');if(S.scr==='menu')draw();return}}}

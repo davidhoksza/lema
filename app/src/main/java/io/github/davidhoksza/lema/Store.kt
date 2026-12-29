@@ -4,7 +4,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-/** Postup dětí a nahrané balíčky v soukromé složce aplikace. Aktualizace aplikace ji nechá být. */
+/** Children's progress and imported packages in the app's private folder. App updates leave it alone. */
 class Store(private val dir: File) {
     private val current = File(dir, "lema.json")
     private val previous = File(dir, "lema.previous.json")
@@ -14,7 +14,7 @@ class Store(private val dir: File) {
 
     @Synchronized fun loadPrevious(): String? = read(previous)
 
-    /** Nejdřív celý nový soubor, až pak výměna: ani vybitá baterie uprostřed nezničí uložený postup. */
+    /** Write the whole new file first, then swap: not even a dead battery halfway destroys the saved progress. */
     @Synchronized
     fun save(text: String): Boolean = attempt {
         val next = File(dir, "lema.next.json")
@@ -23,7 +23,7 @@ class Store(private val dir: File) {
         if (!next.renameTo(current)) throw IOException()
     }
 
-    /** Nečitelný soubor odloží stranou, aby šel případně zachránit. */
+    /** Moves an unreadable file aside so that it can still be rescued. */
     @Synchronized
     fun quarantine() {
         current.renameTo(File(dir, "lema.bad-${System.currentTimeMillis()}.json"))

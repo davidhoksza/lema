@@ -1,6 +1,6 @@
 import {P0,LN,at,cub,PET,star5,LIGHT,DARK} from './shared.mjs';
 
-// mašle, obojky, ponožky, kamarádi a obloha Micky
+// Micka's bows, collars, socks, friends and sky
 const bow=(a,b,x='')=>P0('M206 44Q170 14 164 36Q160 62 206 44zM206 44Q236 8 246 30Q254 58 206 44z',a)+P0('M196 36Q206 28 216 36Q220 48 210 54Q198 54 196 36z',b)+x;
 const bD='M178 36h.1M186 46h.1M230 30h.1M236 42h.1',bS='M176 30l4 18M188 32l2 16M226 26l4 18M238 24l2 18';
 const collar=(c,p,x='')=>P0('M103 164Q150 196 197 164L195 182Q150 212 105 182z',c)+x+p;
@@ -68,9 +68,9 @@ trail:{cs:'Cesta k pelíšku',en:'The way to the basket'},
 goal:'<g stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 112Q20 60 84 60T158 112z" fill="#c9447e"/><path d="M4 112H164Q164 184 120 184H48Q4 184 4 112z" fill="#d9a05b"/><path d="M10 134H158M20 158H148M44 114V182M84 114V184M124 114V182" fill="none" stroke="#a86a35" stroke-width="6"/><path d="M4 112H164Q164 184 120 184H48Q4 184 4 112z" fill="none"/><path d="M84 52Q46 26 56 10Q70-4 84 14Q98-4 112 10Q122 26 84 52z" fill="#ff8fb3"/></g>',
 deco:'<g stroke="#2a1c14" stroke-width="4" stroke-linejoin="round"><path d="M-34 0Q-48-34-22-40Q-14-64 8-52Q36-58 34-32Q48-14 34 0z" fill="var(--lawn2)"/><g fill="#fff6ea" stroke-width="3"><circle cx="-16" cy="-24" r="6"/><circle cx="8" cy="-36" r="6"/><circle cx="20" cy="-14" r="6"/></g></g>',
 palettes:[
-{id:'broskev',name:{cs:'Broskev',en:'Peach'},vars:{...LIGHT,panel:'#fffaf4',ink:'#33203a',soft:'#ffe9d6',mute:'#73566e',sky1:'#ff9f7a',sky2:'#ffdcc2',hill:'#f4c58a',lawn:'#8cc98f',lawn2:'#5fa56b',flat:'#ffb08a',path:'#fff3d9',btn:'#a8326a',btnd:'#6f1c44'}},
-{id:'mata',name:{cs:'Máta',en:'Mint'},vars:{...LIGHT,panel:'#fbfffd',ink:'#143236',soft:'#dcf3ec',mute:'#476468',sky1:'#4fc0b0',sky2:'#c5efe4',hill:'#9fdcb0',lawn:'#6fc6a0',lawn2:'#43997a',flat:'#7fd3c2',path:'#fdf2cf',btn:'#1f6f8f',btnd:'#0f4860'}},
-{id:'pulnoc',name:{cs:'Půlnoc',en:'Midnight'},dark:true,vars:{...DARK,panel:'#221a38',ink:'#fdf1ff',soft:'#3a2f5c',mute:'#cfc2e0',sky1:'#1c1440',sky2:'#5b3f8a',hill:'#3a3a78',lawn:'#2b3564',lawn2:'#1c2348',flat:'#3b2a6b',path:'#a493c9',btn:'#ff8fb3',btnd:'#b0506f',at:'#2a1430'}}],
+{id:'peach',name:{cs:'Broskev',en:'Peach'},vars:{...LIGHT,panel:'#fffaf4',ink:'#33203a',soft:'#ffe9d6',mute:'#73566e',sky1:'#ff9f7a',sky2:'#ffdcc2',hill:'#f4c58a',lawn:'#8cc98f',lawn2:'#5fa56b',flat:'#ffb08a',path:'#fff3d9',btn:'#a8326a',btnd:'#6f1c44'}},
+{id:'mint',name:{cs:'Máta',en:'Mint'},vars:{...LIGHT,panel:'#fbfffd',ink:'#143236',soft:'#dcf3ec',mute:'#476468',sky1:'#4fc0b0',sky2:'#c5efe4',hill:'#9fdcb0',lawn:'#6fc6a0',lawn2:'#43997a',flat:'#7fd3c2',path:'#fdf2cf',btn:'#1f6f8f',btnd:'#0f4860'}},
+{id:'midnight',name:{cs:'Půlnoc',en:'Midnight'},dark:true,vars:{...DARK,panel:'#221a38',ink:'#fdf1ff',soft:'#3a2f5c',mute:'#cfc2e0',sky1:'#1c1440',sky2:'#5b3f8a',hill:'#3a3a78',lawn:'#2b3564',lawn2:'#1c2348',flat:'#3b2a6b',path:'#a493c9',btn:'#ff8fb3',btnd:'#b0506f',at:'#2a1430'}}],
 css:`.av-micka #app.shop #actor,.av-micka #app.end #actor{height:min(calc(100% - 84px),205px);left:2%}.av-micka #app.shop #bubble{bottom:80px}`,
 music:{beat:.46,wave:'sine',notes:[330,392,494,0,440,392,330,0,294,349,440,0,392,349,294,0]},
 lines:{

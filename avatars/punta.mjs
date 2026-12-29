@@ -1,6 +1,6 @@
 import {P0,LN,at,PET,BOW,star5,fly,burst,LIGHT,DARK} from './shared.mjs';
 
-// čepice, brýle a šátky Punti
+// Punťa's caps, glasses and scarves
 const capV=(a,b)=>CAP.replaceAll('#2f86e0',a).replaceAll('#ffd23b',b);
 const CAP=`<path d="M94 64C92 14 206 12 206 62Q150 44 94 64z" fill="#2f86e0"/><path d="M150 25V52" stroke="#fff" stroke-width="7"/><path d="M178 53C216 38 250 50 256 70C230 66 212 68 200 72Q188 62 178 53z" fill="#ffd23b"/><circle cx="150" cy="24" r="6" fill="#ffd23b"/>`;
 const lens=(d,c,f)=>`<g stroke="${f}">`+P0(d,c)+`<g transform="translate(300) scale(-1 1)">${P0(d,c)}</g>`+LN('M139 95q11-7 22 0',f,5)+'</g>',RND='M93 98a23 23 0 1 0 46 0a23 23 0 1 0-46 0z';
@@ -62,9 +62,9 @@ trail:{cs:'Cesta k boudě',en:'The way to the kennel'},
 goal:'<g stroke="#2a1c14" stroke-width="5" stroke-linejoin="round"><path d="M20 72h128v112H20z" fill="#f2b25c"/><path d="M0 78L84 0L168 78z" fill="#d8342b"/><path d="M50 184v-46a34 34 0 0 1 68 0v46z" fill="#43210f"/></g>',
 deco:'<g stroke="#2a1c14" stroke-width="4" stroke-linejoin="round"><path d="M-7 0V-30H7V0z" fill="#8a5529"/><path d="M0-96C34-96 44-66 34-50C46-30 22-16 0-22C-22-16-46-30-34-50C-44-66-34-96 0-96z" fill="var(--lawn2)"/></g>',
 palettes:[
-{id:'zahrada',name:{cs:'Zahrada',en:'Garden'},vars:LIGHT},
-{id:'malina',name:{cs:'Malina',en:'Raspberry'},vars:{...LIGHT,panel:'#fff8fa',ink:'#3a1338',soft:'#ffe1ea',mute:'#74486c',sky1:'#f06d9b',sky2:'#ffd3dd',hill:'#a9e2cd',lawn:'#5fc7a8',lawn2:'#3fa98b',flat:'#f58bb0',path:'#fff0c9',btn:'#6b2a94',btnd:'#421560'}},
-{id:'vecer',name:{cs:'Večer',en:'Evening'},dark:true,vars:DARK}],
+{id:'garden',name:{cs:'Zahrada',en:'Garden'},vars:LIGHT},
+{id:'raspberry',name:{cs:'Malina',en:'Raspberry'},vars:{...LIGHT,panel:'#fff8fa',ink:'#3a1338',soft:'#ffe1ea',mute:'#74486c',sky1:'#f06d9b',sky2:'#ffd3dd',hill:'#a9e2cd',lawn:'#5fc7a8',lawn2:'#3fa98b',flat:'#f58bb0',path:'#fff0c9',btn:'#6b2a94',btnd:'#421560'}},
+{id:'evening',name:{cs:'Večer',en:'Evening'},dark:true,vars:DARK}],
 css:`.av-punta #app.shop #actor,.av-punta #app.end #actor{height:min(calc(100% - 84px),205px);left:2%}.av-punta #app.shop #bubble{bottom:80px}`,
 music:{beat:.36,wave:'triangle',notes:[392,494,587,494,440,523,659,523,392,494,587,784,659,587,494,0]},
 lines:{

@@ -4,7 +4,7 @@ local.properties
 .idea/
 *.iml
 .kotlin/
-# podpisový klíč nikdy do repozitáře
+# the signing key must never be committed
 *.jks
 *.keystore
 *.p12
