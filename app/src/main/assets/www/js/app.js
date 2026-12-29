@@ -53,16 +53,36 @@ document.addEventListener('visibilitychange',()=>{tick(!document.hidden&&S.scr==
 const noise=()=>sound(set(),pack().music);
 const talk=(k,mood)=>{let s;const T=pack().lines[lang][k];do s=pick(T);while(s===last&&T.length>1);last=s;S.say=s;S.mood=mood||'';look();$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');$('actor').classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>$('actor').classList.remove('talk'),s.length*45)};
 
-/* ---- level selection: a path (look B) or comic panels (look D) ---- */
+/* ---- looks: B calm card, D comic, T ink comic, F anime film. T and F have drawings of their own in the package. ---- */
+const STYLE={T:'ink',F:'film'};
+/* the look in use; an avatar without drawings for the chosen look is shown in look B */
+const look1=()=>{const l=kid()?.look||'B';return STYLE[l]&&!pack().styles?.[STYLE[l]]?'B':l};
+const art=(p=pack())=>p.styles?.[STYLE[look1()]];
+const vars=o=>Object.entries(o).map(([k,v])=>`--${k}:${v}`).join(';');
+
+/* ---- level selection: a path or, in look D, comic panels ---- */
 const PATHS={5:{trail:'M80 600C200 600 305 590 295 520S85 500 95 430S305 410 295 340S100 320 110 250S220 200 262 205',stops:[[80,600],[295,520],[95,430],[295,340],[110,250]]},
 6:{trail:'M80 604C200 604 315 606 300 540S85 528 95 462S310 456 298 388S90 382 100 318S130 250 226 246Q262 240 262 205',stops:[[80,604],[300,540],[95,462],[298,388],[100,318],[226,246]]}};
-const goalIcon=()=>`<svg class="goal" viewBox="-4 -4 176 192" aria-hidden="true">${pack().goal}</svg>`;
-const onPath=()=>S.scr==='home'&&kid().look==='B';
+const goalIcon=()=>`<svg class="goal" viewBox="-4 -4 176 192" aria-hidden="true">${(art()||pack()).goal}</svg>`;
+const onPath=()=>S.scr==='home'&&look1()!=='D';
 const lvName=i=>t(`${mid()}.${i}`),state=i=>done().includes(i)?'done':i===front()?'now':open(i)?'open':'locked',CLS={done:'ok',now:'now',open:'',locked:'lock'};
 const title=()=>`<h1>${esc(pick2(pack().trail))}<small>${t('home.playing',{ins:form(pack(),'ins')})}</small></h1>`;
 /* where the figure stands in the section that is shown */
 const here=()=>{const s=sec();return Math.max(0,Math.min(front()-s.from,s.n-1))};
-function map(){const p=pack(),cur=here(),{from,n}=sec(),{trail:TRAIL,stops:STOPS}=PATHS[n],six=n===6;
+/* Looks T and F, in a landscape of 390 × 700. LAND: level buttons and their size, names [alignment, x, y],
+   SPOT: where the figure stands at each level [x, feet, height, bubble x, y, width, class: up = above the figure, end = at the goal], tall figures have their own. */
+const LAND={5:{stops:[[112,622],[288,530],[122,428],[254,342],[176,288]],size:[1,.94,.88,.8,.76],names:cur=>[['c',112,656],['r',262,572],['c',cur===1?100:122,459],cur===3?['c',254,370]:['r',280,342],cur===4?['r',200,288]:['l',152,288]]},
+6:{stops:[[112,622],[288,530],[196,466],[112,405],[250,344],[176,286]],size:[1,.92,.84,.82,.8,.76],names:cur=>[['c',112,656],['c',300,563],['c',196,494],['c',112,431],cur===4?['c',250,371]:['r',277,344],['r',200,288]]}};
+const SPOT={5:[[136,655,150,270,600,114,''],[141,617,157,272,436,114,''],[146,462,112,246,372,138,''],[286,370,98,262,200,122,'up'],[60,312,105,8,145,206,'up end']],
+6:[[136,655,150,270,600,114,''],[154,618,108,272,430,114,''],[234,505,84,238,370,146,'up'],[146,434,86,232,376,148,''],[286,370,98,262,200,122,'up'],[60,312,105,8,145,206,'up end']],
+tall5:[[138,655,185,266,600,118,''],[151,617,196,268,434,118,''],[150,462,130,238,385,142,''],[286,370,118,262,182,122,'up'],[60,314,122,8,142,206,'up end']],
+tall6:[[138,655,185,266,600,118,''],[166,618,128,272,428,114,''],[238,508,92,238,362,146,'up'],[146,436,104,218,374,150,''],[286,370,118,262,182,122,'up'],[60,314,122,8,142,206,'up end']]};
+function landMap(){const cur=here(),{from,n}=sec(),{stops,size,names}=LAND[n],pc=(v,k)=>(v/k*100).toFixed(2)+'%',px=v=>pc(v,390),py=v=>pc(v,700),m=$('map');m.dataset.k='';
+ m.innerHTML=`<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art().land}</svg>${title()}`+stops.map(([x,y],j)=>{const i=from+j,s=state(i),[c,a,b]=names(cur)[j];return`<p class="${c}" style="left:${px(a)};top:${py(b)}">${lvName(i)}</p><button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}" style="left:${px(x)};top:${py(y)};--k:${size[j]}" aria-label="${t('lv.title',{n:i+1,t:lvName(i)})}, ${t('lv.'+s)}">${s==='locked'?LOCK:i+1}</button>`}).join('');
+ const[x,feet,h,bx,by,bw,c]=SPOT[(pack().tall?'tall':'')+n][cur];Object.assign($('actor').style,{height:py(h),top:py(feet-h),left:px(x)});const b=$('bubble');Object.assign(b.style,{left:px(bx),width:px(bw),...c?{top:'auto',bottom:py(703-feet+h)}:{top:py(by)}});b.style.setProperty('--tail',pc(x+h*(pack().tall?.33:.45)-bx,bw));b.className=c}
+/* the sky behind the figure on the other screens of these looks */
+function backdrop(){const m=$('map'),k=art()&&!PLAIN.includes(S.scr)?pack().id+look1():'';if(k&&m.dataset.k===k)return;m.dataset.k=k;m.innerHTML=k?`<svg viewBox="0 0 390 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art().back}</svg>`:''}
+function map(){if(art())return landMap();const p=pack(),cur=here(),{from,n}=sec(),{trail:TRAIL,stops:STOPS}=PATHS[n],six=n===6;
  $('map').innerHTML=`<svg viewBox="0 0 390 660" aria-hidden="true"><path d="M-2000-400H2400V300H-2000z" fill="var(--sky2)"/><path d="M-2000 190H0Q90 150 200 172T390 160H2400V400H-2000z" fill="var(--hill)"/><path d="M-2000 320H0Q190 270 390 320H2400V662H-2000z" fill="var(--lawn)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${TRAIL}" stroke="#2a1c14" stroke-width="50"/><path d="${TRAIL}" stroke="var(--path)" stroke-width="42"/></g><g transform="translate(226 100) scale(.62)">${p.goal}</g>${[[28,400,.8],[362,250,.8],[352,452,.75],[26,540,.7],[350,640,.8]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">${p.deco}</g>`).join('')}</svg>${title()}`+STOPS.map(([x,y],j)=>{const i=from+j,s=state(i);return`<p style="${six?`width:max-content;left:${x/3.9}%`:`left:${(j%2?300:84)/3.9}%`};top:calc(${y/6.6}% + ${six?30:36}px)">${lvName(i)}</p><button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}" style="left:${x/3.9}%;top:${y/6.6}%" aria-label="${t('lv.title',{n:i+1,t:lvName(i)})}, ${t('lv.'+s)}">${i+1}${s==='locked'?LOCK:''}</button>`}).join('');
  // the figure stands at the current level with the bubble right next to it
  const[x,y]=STOPS[cur],R=cur%2||cur===5,b=$('bubble').style,w=p.place.w,dx=R?x-33-w:x+30;
@@ -75,8 +95,9 @@ const onHome=()=>S.scr==='home';
 /* ---- items ---- */
 /* items cost stars only in the wardrobe, the end of a round offers just the gift; what the child cannot take now stays a secret */
 const canBuy=()=>S.scr==='shop';
+const icon=(k,i)=>{const a=art(),d=a?a.kinds[k.id]:k;return`<svg viewBox="${d.box}" aria-hidden="true"${a?'':' stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'}><g${d.rot?` transform="${d.rot}"`:''}>${d.items[i].svg}</g></svg>`};
 const wares=k=>{const w=W(),own=w.own[k.id]||[],is=itemOpen(k);return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,ok=is(i),gift=ok&&w.gifts[k.id]>0,no=!has&&!gift&&(!ok||!canBuy()||w.stars<5),rare=i>=k.rare;
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''} ${rare?'rare':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`<svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):!ok?t('lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):gift?t('shop.pick'):canBuy()?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''} ${rare?'rare':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):!ok?t('lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):gift?t('shop.pick'):canBuy()?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 /* items are grouped by the mode they come from; those of a hidden mode stay visible once the child has some */
 const groups=()=>Object.keys(MODES).filter(m=>{const l=pack().kinds.filter(k=>homeOf(k)===m);return l.length&&(!hidden(m)||l.some(k=>W().own[k.id]?.length||W().gifts[k.id]))});
 const badge=n=>n?` <u>${n}</u>`:'';
@@ -114,19 +135,20 @@ ${hard.length?`<div class="sec"><h2>${t('st.hard')}</h2><div class="hard">${hard
 
 const PLAIN=['hi','kids','menu','stats','pin','parents'];
 const SCR={
-hi:()=>S.step===0?`<div class="trio" aria-hidden="true">${enabled().slice(0,4).map(p=>`<svg viewBox="${p.box}" style="${own(p)}" class="fig fig-${p.id}">${figure(p,'h')}</svg>`).join('')}</div><h1>${t('hi.title')}</h1><p>${t('hi.text')}</p>${msg()}<div class="opt sec"><span>${t('hi.lang')}</span>${langs()}</div><div class="sec"><label for="name"><h2>${t('hi.name')}</h2></label><input id="name" maxlength="20" autocomplete="off" value="${esc(S.name||'')}"><p class="mute">${t('hi.nameHint')}</p></div><button class="big" data-act="name">${t('next')}</button>${doc.current?`<button class="lnk" data-act="skippin">${t('cancel')}</button>`:`<button class="lnk" data-act="restore0">${t('hi.restore')}</button>`}`
+hi:()=>S.step===0?`<div class="trio" aria-hidden="true">${enabled().slice(0,4).map(p=>`<svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}">${figure(p,'h')}</svg>`).join('')}</div><h1>${t('hi.title')}</h1><p>${t('hi.text')}</p>${msg()}<div class="opt sec"><span>${t('hi.lang')}</span>${langs()}</div><div class="sec"><label for="name"><h2>${t('hi.name')}</h2></label><input id="name" maxlength="20" autocomplete="off" value="${esc(S.name||'')}"><p class="mute">${t('hi.nameHint')}</p></div><button class="big" data-act="name">${t('next')}</button>${doc.current?`<button class="lnk" data-act="skippin">${t('cancel')}</button>`:`<button class="lnk" data-act="restore0">${t('hi.restore')}</button>`}`
  :`<h1>${t(S.step===1?'hi.pin':'hi.pinAgain')}</h1><p class="mute">${S.msg||t('hi.pinText')}</p>${pips()}${keypad()}<button class="lnk" data-act="skippin">${t(adult?'cancel':'hi.skip')}</button>`,
 pin:()=>`${bar(t('menu.parents'))}<p>${S.msg||t('pin.enter')}</p>${pips()}${keypad()}<button class="lnk" data-act="forgot">${t('pin.forgot')}</button>`,
 kids:()=>`${Object.keys(doc.profiles).length>1&&!S.prev?`<h1 style="margin-bottom:14px">${t('kids.title')}</h1>`:bar(t('kids.title'))}<div class="list">${Object.entries(doc.profiles).map(([id,p])=>`<button class="big ${id===doc.current?'':'y'}" data-kid="${id}">${esc(p.name)}</button>`).join('')}</div>`,
 menu:()=>`${bar(t('menu.title'),'home')}<div class="list">${[['stats'],['look'],['kids'],['parents']].map(([k])=>`<button class="big y" data-go="${k}">${t('menu.'+k)}${k==='parents'&&update?` <u>${t('menu.update')}</u>`:''}</button>`).join('')}</div>`,
 stats,
-home:()=>`${kid().look==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>`,
-who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length%3?'':'c3'}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===kid().avatar}"><svg viewBox="${p.box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${kid().avatar?`<button class="big" data-act="back">${t('back')}</button>`:''}`,
-look:()=>{const q='<text x="50" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="',k=(c,y)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i%3*25}" y="${y+(i>2?14:0)}" width="22" height="11" rx="4" fill="${c}"/>`).join(''),L=kid().look;
+home:()=>`${look1()==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>`,
+who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length%3?'':'c3'}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===kid().avatar}"><svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${kid().avatar?`<button class="big" data-act="back">${t('back')}</button>`:''}`,
+look:()=>{const q='<text x="50" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="',k=(c,y)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i%3*25}" y="${y+(i>2?14:0)}" width="22" height="11" rx="4" fill="${c}"/>`).join(''),L=look1();
 return`<h1>${t('look.title')}</h1><h2 style="margin-top:12px">${t('look.style')}</h2><div class="pickers">
 <button data-look="B" aria-pressed="${L==='B'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="var(--flat)"/><circle cx="34" cy="26" r="13" fill="#dc9140" stroke="#2a1c14" stroke-width="2"/><rect x="10" y="34" width="80" height="30" rx="9" fill="var(--panel)"/>${q}var(--ink)">17 + 25</text>${k('var(--panel)',70)}</svg>${t('look.B')}</button>
-<button data-look="D" aria-pressed="${L==='D'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="var(--panel)"/><g stroke="#2a1c14" stroke-width="2.500"><path d="M6 6H94V32L6 38z" fill="var(--sky1)"/><path d="M6 43L94 37V62L6 65z" fill="#ffd23b"/><circle cx="30" cy="23" r="10" fill="#dc9140"/></g>${q}#2a1c14">17 + 25</text>${k('var(--btn)',71)}</svg>${t('look.D')}</button></div>
-<h2>${t('look.colors')}</h2><div class="pickers c3">${pack().palettes.map(p=>`<button data-pal="${p.id}" aria-pressed="${palette()===p}"><svg viewBox="0 0 60 30" aria-hidden="true">${['flat','lawn','btn'].map((x,j)=>`<path d="M${j*20} 0h20v30h-20z" fill="${p.vars[x]}"/>`).join('')}</svg>${esc(pick2(p.name))}</button>`).join('')}</div>
+<button data-look="D" aria-pressed="${L==='D'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="var(--panel)"/><g stroke="#2a1c14" stroke-width="2.500"><path d="M6 6H94V32L6 38z" fill="var(--sky1)"/><path d="M6 43L94 37V62L6 65z" fill="#ffd23b"/><circle cx="30" cy="23" r="10" fill="#dc9140"/></g>${q}#2a1c14">17 + 25</text>${k('var(--btn)',71)}</svg>${t('look.D')}</button>
+${['T','F'].filter(l=>pack().styles?.[STYLE[l]]).map(l=>`<button data-look="${l}" aria-pressed="${L===l}">${thumb(l)}${t('look.'+l)}</button>`).join('')}</div>
+<h2>${t('look.colors')}</h2><div class="pickers c3">${pack().palettes.map(p=>`<button data-pal="${p.id}" aria-pressed="${palette()===p}"><svg viewBox="0 0 60 30" aria-hidden="true">${(art()?['zsky','near','btn']:['flat','lawn','btn']).map((x,j)=>`<path d="M${j*20} 0h20v30h-20z" fill="${(art()?art().palettes[p.id]:p.vars)[x]}"/>`).join('')}</svg>${esc(pick2(p.name))}</button>`).join('')}</div>
 <h2>${t('look.sound')}</h2><div class="sound"><div class="opt"><span>${t('look.answers')}</span>${onoff('snd',set().snd,t('look.answers'))}</div><div class="opt"><span>${t('look.music')}</span>${onoff('music',set().music,t('look.music'))}</div><label class="opt"><span>${t('look.vol')}</span><input class="vol" id="vol" type="range" min="0.1" max="1" step="0.1" value="${set().vol}"></label></div>
 <button class="big" data-act="back" style="margin-top:10px">${t('done')}</button>`},
 shop:()=>`<h1>${t('home.dress',{acc:form(pack(),'acc')})}</h1>${closet()}<div style="margin-top:14px"><button class="big" data-go="home">${t('shop.back')}</button></div>`,
@@ -153,25 +175,31 @@ parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new
 
 /* ---- drawing ---- */
 // copies of a figure get their own ids so that clip paths of two drawings do not clash
-const own=p=>Object.entries(p.palettes[0].vars).map(([k,v])=>`--${k}:${v}`).join(';'); // a figure in its own colours outside its world
-const figure=(p,x)=>p.figure.replace(/(id="|url\(#|href="#)(\w+)/g,`$1${x}-${p.id}-$2`);
+const own=p=>vars({...p.palettes[0].vars,...art(p)?.palettes[p.palettes[0].id]}); // a figure in its own colours outside its world
+const figure=(p,x,a=art(p)||p)=>a.figure.replace(/(id="|url\(#|href="#)(\w+)/g,`$1${x}-${p.id}-$2`);
+/* a small picture of look T or F in the current colours */
+const thumb=l=>{const p=pack(),a=p.styles[STYLE[l]],c=a.palettes[palette().id],T=l==='T',line=w=>T?`stroke="#140f12" stroke-width="${w}"`:'',id=s=>s.replace(/(id="|url\(#)(\w+)/g,`$1t$2`);
+ return`<svg viewBox="0 0 150 150" style="${vars(c)}" aria-hidden="true"><svg viewBox="0 0 390 320" width="150" height="104" preserveAspectRatio="xMidYMax slice">${id(a.back)}</svg><svg viewBox="${a.face}" y="6" width="150" height="98">${figure(p,'t',a)}</svg><path d="M0 100H150V150H0z" fill="${c.back}"/><rect x="10" y="84" width="130" height="38" rx="${T?3:9}" fill="${T?'#fff6e0':'#fff'}" ${line(4)}/><text x="75" y="112" text-anchor="middle" font-size="25" font-weight="800" fill="#17131a">17 + 25</text>${[0,1,2].map(i=>`<rect x="${10+i*45}" y="129" width="40" height="14" rx="${T?2:5}" fill="${i<2?'#fff6e0':c.btn}" ${line(2.5)}/>`).join('')}</svg>`};
 // the drawing in a place for an item is what the figure has while it wears nothing there
-const dress=()=>{const w=kid()?W():D.newWorld();$('sky').innerHTML='';for(const k of pack().kinds){const h=k.items[w.wear[k.id]]?.svg||'',at=h&&k.at?k.at.map(x=>`<g transform="${x}">${h}</g>`).join(''):h;if(k.layer==='sky'){if(h)$('sky').innerHTML=at}
- else{const e=$('actor').querySelector('.a-'+k.id),id=k.id+(w.wear[k.id]??'');if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h)}}}};
+const dress=()=>{const w=kid()?W():D.newWorld(),a=art(),sky=a?$('map').querySelector('.a-sky'):$('sky');$('sky').innerHTML='';for(const k of pack().kinds){const d=a?a.kinds[k.id]:k,it=d.items[w.wear[k.id]],h=it?.svg||'',pos=it?.at||d.at,at=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h;if(k.layer==='sky'){if(sky&&(a||h))sky.innerHTML=at}
+ else{const e=$('actor').querySelector('.a-'+k.id),id=k.id+(w.wear[k.id]??'');if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h);
+  // an item with a place of its own, such as a bird on the shoulder
+  e.classList.toggle('own',!!it?.at)}}}};
 const dark=c=>{const n=parseInt(c.length<5?c.slice(1,4).replace(/./g,'$&$&'):c.slice(1,7),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<140};
-function look(){const p=pack(),v=palette().vars,root=document.documentElement,L=kid()?.look||'B';root.lang=lang;
- if(shown!==p.id){shown=p.id;$('actor').setAttribute('viewBox',p.box);$('actor').innerHTML=figure(p,'m');$('actor').setAttribute('aria-label',pick2(p.name))}
- for(const k in v)root.style.setProperty('--'+k,v[k]);root.style.colorScheme=palette().dark?'dark':'light';
- const nav=kid()?tabs():'';$('mods').innerHTML=nav;$('mods').setAttribute('aria-label',t('sec.label'));document.body.className=L+' av-'+p.id+(onPath()?' home':'')+(nav?' tabbed':'');$('bubble').textContent=S.say;
+function look(){const p=pack(),v=palette().vars,root=document.documentElement,L=look1(),a=art(),key=p.id+(a?L:'');root.lang=lang;
+ if(shown!==key){shown=key;$('actor').setAttribute('viewBox',(a||p).box);$('actor').innerHTML=figure(p,'m');$('actor').setAttribute('aria-label',pick2(p.name))}
+ for(const o of [v,a?.palettes[palette().id]])for(const k in o)root.style.setProperty('--'+k,o[k]);root.style.colorScheme=palette().dark&&!a?'dark':'light';
+ const nav=kid()?tabs():'';$('mods').innerHTML=nav;$('mods').setAttribute('aria-label',t('sec.label'));document.body.className=(a?'R ':'')+L+(p.tall?' tall':'')+' av-'+p.id+(onPath()?' home':'')+(nav?' tabbed':'');$('bubble').textContent=S.say;
  $('actor').setAttribute('class',['fig','fig-'+p.id,S.mood&&'m-'+S.mood,kid()&&W().cape&&'w-cape'].filter(Boolean).join(' '));dress();
  $('top').innerHTML=kid()&&kid().avatar?`<span id="stars" aria-label="${t('top.stars',{n:W().stars})}">${STAR}${W().stars}</span><button id="ba" data-act="who">${t('top.avatar')}</button><button data-act="menu">${t('top.menu')}</button>`:'';
+ if(a){const c=a.palettes[palette().id];return N.bars(!nav&&dark(onPath()?c.zsky:c.back))}
  N.bars(dark(nav||L==='D'||PLAIN.includes(S.scr)&&L!=='B'?v.panel:onPath()?v.sky2:v.flat))}
 function draw(top){tick(S.scr==='play'&&!S.fb&&!S.tries&&!document.hidden);
  $('app').className=PLAIN.includes(S.scr)?'plain':S.scr==='home'&&!onPath()?'levels':S.scr;
  // dots above the keypad leave less room for the figure
  if(S.scr==='play'){const p=S.q[S.i];$('app').classList.toggle('helped',p.m==='w'&&(p.d||S.hint))}
  $('main').innerHTML=(S.scr==='home'||S.scr==='play'?SCR[S.scr]():`<div class="card">${SCR[S.scr]()}</div>`)+(S.ask?`<div id="ask" role="alertdialog" aria-modal="true"><div class="card"><p>${S.ask.text}</p><div class="row"><button class="big y" data-act="no">${t('cancel')}</button><button class="big" data-act="yes">${S.ask.yes}</button></div></div></div>`:'');
- $('actor').style.top=$('actor').style.left='';$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else $('map').innerHTML='';look();
+ $('actor').removeAttribute('style');$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else backdrop();look();
  if(top)scrollTo(0,0);if(S.scr==='explain')$('pri').focus({preventScroll:true})}
 // on a tablet the whole app is scaled up to use the height and width
 function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px')}

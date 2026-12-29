@@ -9,7 +9,7 @@ const curve=P=>{const n=P.length,g=i=>P[(i+n)%n];let x=Math.round(P[0][0]*10)/10
  return d+'z'};
 /** The same curve as a list of points, needed for lines of varying width. */
 function dense(P,closed){const n=P.length,out=[],g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];
- for(let i=0;i<(closed?n:n-1);i++){const p1=g(i),p2=g(i+1),p0=p1[2]?p1:g(i-1),p3=p2[2]?p2:g(i+2),N=Math.max(2,Math.min(8,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/7)));
+ for(let i=0;i<(closed?n:n-1);i++){const p1=g(i),p2=g(i+1),p0=p1[2]?p1:g(i-1),p3=p2[2]?p2:g(i+2),l=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),N=Y.fine?p1[2]&&p2[2]?1:Math.max(3,Math.min(12,Math.ceil(l/6))):Math.max(2,Math.min(8,Math.ceil(l/7)));
   for(let k=0;k<N;k++){const t=k/N,a=t*t,b=a*t;out.push([0,1].map(j=>.5*(2*p1[j]+(p2[j]-p0[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*a+(3*p1[j]-p0[j]-3*p2[j]+p3[j])*b)))}}
  if(!closed)out.push(P[n-1].slice(0,2));return out}
 const poly=q=>{let x=Math.round(q[0][0]*10)/10,y=Math.round(q[0][1]*10)/10,d='M'+join([f1(x),f1(y)])+'l',a=[];for(const p of q.slice(1)){const u=Math.round((p[0]-x)*10)/10,v=Math.round((p[1]-y)*10)/10;if(!u&&!v)continue;a.push(f1(u),f1(v));x+=u;y+=v}return d+join(a)+'z'};
@@ -18,19 +18,32 @@ const area=q=>q.reduce((s,p,i)=>{const r=q[(i+1)%q.length];return s+p[0]*r[1]-r[
 // an outline that is thicker on the side away from the light (light from the top right)
 function ring(q,w){const s=area(q)>0?-1:1,o=[],n=[];q.forEach((p,i)=>{const m=nrm(q,i,1),nx=m[0]*s,ny=m[1]*s,k=w*(.62+.5*Math.max(-.6,(-nx*.55+ny*.83)));o.push([p[0]+nx*k*.6,p[1]+ny*k*.6]);n.push([p[0]-nx*k*.4,p[1]-ny*k*.4])});return poly(o)+poly(n.reverse())}
 function taper(q,w,m=0){const L=q.length-1,a=[],b=[];q.forEach((p,i)=>{const t=i/L,k=w/2*(m===1?Math.pow(1-t,.7):m===2?1:Math.pow(Math.sin(Math.PI*Math.min(.97,Math.max(.03,t))),.6)),v=nrm(q,i);a.push([p[0]+v[0]*k,p[1]+v[1]*k]);b.push([p[0]-v[0]*k,p[1]-v[1]*k])});return poly(a.concat(b.reverse()))}
-const LINE='#2a1c14',SH='#1e0e3229',HI='#ffffff73';
+/* Every drawing is made from the same points in three styles: flat for looks B and D, ink for the ink comic, film for the anime film.
+   line = outline, lw = its strength, sh and hi = shadow and light, c = named colours. */
+export const STYLES={
+flat:{line:'#2a1c14',lw:1,sh:'#1e0e3229',hi:'#ffffff73',c:{rbody:'#e9eef6',racc:'#f07a2a'}},
+ink:{line:'#140f12',lw:1.05,sh:'#26123e57',hi:'#fff4d68c',fine:true,c:{fur:'#c4702c',ear:'#8a431c',white:'#fbf3e4',nose:'#1b1417',col:'#b8261f',tag:'#f0b72f',tong:'#e06a62',iris:'#8a4d17',mouth:'#4a1518',hair:'#14716f',tip:'#ef7f2d',skin:'#f3c49d',coat:'#2b2735',trim:'#ef7f2d',shirt:'#ebe2d2',pant:'#4a4658',boot:'#1d1a24',steel:'#d8f0ef',steel2:'#86b9c0',gold:'#d99a2b',lip:'#a8483f',eye:'#e08a1e',clip:'#ef7f2d',rbody:'#e9eef6',racc:'#f07a2a',cat:'#7d8aa3',cat2:'#525e78',catn:'#d8707e',cate:'#c9dd3f'}},
+film:{line:'#3a2a35',lw:.55,sh:'#3a3e804d',hi:'#ffeec899',fine:true,c:{fur:'#d08a4e',ear:'#97572f',white:'#fff6ea',nose:'#3a2c33',col:'#cf463c',tag:'#ffd36b',tong:'#ee8f88',iris:'#94602c',mouth:'#71343a',hair:'#2b8286',tip:'#f79b57',skin:'#fbd6b8',coat:'#3d4060',trim:'#f0914a',shirt:'#f4efe8',pant:'#5a5d7c',boot:'#33344c',steel:'#eafcff',steel2:'#9fd0df',gold:'#e8b45a',lip:'#c4675c',eye:'#dd8f2c',clip:'#f79b57',rbody:'#f4f7fc',racc:'#f39a55',cat:'#98a5bd',cat2:'#6d7a96',catn:'#ee97a0',cate:'#cfe36a'}}};
+let Y=STYLES.flat,VARS=[];
+/** Draws in the given style. Colours named in vars become CSS variables --z<name>, so that a palette can change them. */
+export const styled=(name,vars,f)=>{Y=STYLES[name];VARS=vars;try{return f()}finally{Y=STYLES.flat;VARS=[]}};
+export const isFilm=()=>Y===STYLES.film,strength=()=>Y.lw,line=()=>Y.line;
+const col=c=>VARS.includes(c)?`var(--z${c})`:Y.c[c]||c;
 let ids='',seq=0;
 /** Draws with ids that start with the given text, so that clip paths of different drawings do not clash. */
 export const named=(id,f)=>{ids=id;seq=0;return f()};
 /** A shape: fill, clipped inner shapes (in), shadows (sh), lights (hi) and lines (ln), and an outline w wide. */
-export function S(P,fill,o={}){const d=curve(P);let h=`<path d="${d}" fill="${fill}"/>`,inn='';
- for(const a of o.in||[])inn+=`<path d="${curve(a[0])}" fill="${a[1]}"/>`;
- for(const a of o.sh||[])inn+=`<path d="${curve(a)}" fill="${SH}"/>`;
- for(const a of o.hi||[])inn+=`<path d="${curve(a)}" fill="${HI}"/>`;
- for(const a of o.ln||[])inn+=`<path d="${taper(dense(a[0]),a[1]||3,a[2])}" fill="${a[3]||LINE}"/>`;
+export function S(P,fill,o={}){const d=curve(P);let h=`<path d="${d}" fill="${col(fill)}"/>`,inn='';
+ for(const a of o.in||[])inn+=`<path d="${curve(a[0])}" fill="${col(a[1])}"/>`;
+ for(const a of o.sh||[])inn+=`<path d="${curve(a)}" fill="${Y.sh}"/>`;
+ for(const a of o.hi||[])inn+=`<path d="${curve(a)}" fill="${Y.hi}"/>`;
+ for(const a of o.ln||[])inn+=`<path d="${taper(dense(a[0]),(a[1]||3)*Y.lw,a[2])}" fill="${a[3]?col(a[3]):Y.line}"/>`;
  if(inn){const id=ids+'_'+ ++seq;h+=`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inn}</g>`}
- if(o.w!==0)h+=`<path d="${ring(dense(P,1),o.w||5)}" fill="${LINE}" fill-rule="evenodd"/>`;return h}
-export const L=(P,w=3,m=0,c=LINE)=>`<path d="${taper(dense(P),w,m)}" fill="${c}"/>`,K=p=>p.map(q=>[q[0],q[1],1]);
+ if(o.w!==0)h+=`<path d="${ring(dense(P,1),(o.w||5)*Y.lw)}" fill="${Y.line}" fill-rule="evenodd"/>`;return h}
+/** Only the outline of a shape in its own colour. */
+export const rim=(P,w,c)=>`<path d="${ring(dense(P,1),w*Y.lw)}" fill="${c}" fill-rule="evenodd"/>`;
+export const L=(P,w=3,m=0,c)=>`<path d="${taper(dense(P),w*Y.lw,m)}" fill="${c?col(c):Y.line}"/>`,K=p=>p.map(q=>[q[0],q[1],1]);
+export const G=(c,h)=>`<g class="${c}">${h}</g>`,slot=(k,h='')=>G('a-'+k,h);
 export const RB=['#d8342b','#f08a24','#f2c230','#4c9e46','#2f74c4','#7a48b0'];
 export const spots=(P,c,r=5)=>P.map(([x,y])=>[[[x-r,y],[x,y-r],[x+r,y],[x,y+r]],c]);
 export const starP=(x,y,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return[x+Math.cos(a)*q,y+Math.sin(a)*q,1]});
@@ -94,6 +107,6 @@ mi(v){const[c,n]=[['#58b86a',1],['#ef7fb4',2],['#4aa8e8',3],['#f2a03c',2],['#9a6
  return L([[-12,-22],[-20,-44]],5,2)+S(cir(-20,-46,6),'#f2c230',{w:3})+(v%2?L([[12,-22],[20,-44]],5,2)+S(cir(20,-46,6),'#f2c230',{w:3}):'')+S(v<3?[[0,-30],[26,-16],[32,14],[36,40],[18,34],[0,44],[-18,34],[-36,40],[-32,14],[-26,-16]]:[[0,-30],[30,-18],[36,10],[28,38],[0,42],[-28,38],[-36,10],[-30,-18]],c,{in:v>2?spots([[-20,22],[18,26],[0,32]],'#fff6',6):[],sh:[[[-40,0],[-16,24],[20,34],[-20,50],[-44,44]]],w:5})+(n===1?E(0,-4,14):n===2?E(-11,-5,10)+E(12,-5,10):E(-17,-3,8)+E(0,-11,8)+E(17,-3,8))+L([[-9,17],[0,22],[10,16]],4)},
 pl(v){const[c,b]=[['#e8a05c','#c9763c'],['#4aa8e8','#7fd08a'],['#e2604a','#b83c30'],['#b98ae0','#8a58c0'],['#f2d06a','#e0a83c'],['#7fe4dc','#48b0b4']][v],ring=v%2===0;
  return S(cir(0,0,42),c,{in:v===1?[[[[-30,-20],[-6,-28],[4,-8],[-18,4]],b],[[[4,10],[28,2],[30,24],[10,30]],b]]:v===2?spots([[-14,-12],[16,4],[-6,20],[20,-20]],b,8):[[K([[-50,-16],[50,-24],[50,-10],[-50,-2]]),b],[K([[-50,14],[50,6],[50,16],[-50,24]]),b]],sh:[[[-46,-10],[-20,24],[24,38],[-10,56],[-52,36]]],hi:[[[12,-34],[28,-22],[30,-8],[20,-20]]],w:5})+(ring?L([[-42,14],[-66,28],[-20,24],[40,2],[68,-22],[42,-14]],7,2)+L([[-42,14],[-64,27],[-20,23],[40,1],[66,-21],[42,-14]],3.5,2,'#f6e3b0'):S(cir(54,-34,9),'#ccd6e2',{w:3.5}))}};
-export function rocket(){return S([[-20,-46],[-46,-22],[-48,4,1],[-20,-14]],'#c22f28',{w:5})+S([[20,-46],[46,-22],[48,4,1],[20,-14]],'#c22f28',{sh:[[[20,-46],[30,-30],[28,-8],[18,-10]]],w:5})+S(K([[-14,-16],[14,-16],[18,2],[-18,2]]),'#5a6a80',{w:4.5})+S([[0,-160,1],[24,-118],[28,-66],[18,-14,1],[-18,-14,1],[-28,-66],[-24,-118]],'#f6f1e4',{in:[[[[-40,-170],[40,-170],[40,-118],[0,-110],[-40,-118]],'#c22f28']],sh:[[[-34,-120],[-12,-120],[-14,-60],[-6,-10],[-34,-10]]],w:5.5})+S(cir(0,-80,13),'#8fe0f2',{hi:[[[2,-88],[8,-82],[6,-76],[1,-82]]],w:4.5})}
+export function rocket(roof='#c22f28',wall='#f6f1e4'){return S([[-20,-46],[-46,-22],[-48,4,1],[-20,-14]],roof,{w:5})+S([[20,-46],[46,-22],[48,4,1],[20,-14]],roof,{sh:[[[20,-46],[30,-30],[28,-8],[18,-10]]],w:5})+S(K([[-14,-16],[14,-16],[18,2],[-18,2]]),'#5a6a80',{w:4.5})+S([[0,-160,1],[24,-118],[28,-66],[18,-14,1],[-18,-14,1],[-28,-66],[-24,-118]],wall,{in:[[[[-40,-170],[40,-170],[40,-118],[0,-110],[-40,-118]],roof]],sh:[[[-34,-120],[-12,-120],[-14,-60],[-6,-10],[-34,-10]]],w:5.5})+S(cir(0,-80,13),'#8fe0f2',{hi:[[[2,-88],[8,-82],[6,-76],[1,-82]]],w:4.5})}
 /** One kind of item for avatars/*.mjs: common items and two rare ones that open with division. at = where it is pinned on the figure. */
-export const things=(k,draw,b,at,cs,en)=>({k,mode:'N100',rare:4,b,at,n:cs[0],a:cs[1],en:{n:en[0],a:en[1],v:en.slice(2)},v:cs.slice(2).map((n,i)=>[n,'<g stroke="none">'+named(k+i,()=>draw(i))+'</g>'])});
+export const things=(k,draw,b,at,cs,en)=>({k,draw,mode:'N100',rare:4,b,at,n:cs[0],a:cs[1],en:{n:en[0],a:en[1],v:en.slice(2)},v:cs.slice(2).map((n,i)=>[n,'<g stroke="none">'+named(k+i,()=>draw(i))+'</g>'])});

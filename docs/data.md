@@ -8,7 +8,7 @@ device     random device id
 settings   language, sounds, volume, questions per round, avatars switched off
 pin        hash of the parent PIN, not included in backups
 profiles   children by random id
-  name, created, updated, look
+  name, created, updated, look (B, D, T or F)
   stats    device → day → mode → question type → [count, right first time, time in ms]
   avatar, section      chosen avatar and the last shown part of the level selection
   worlds   avatar → stars, items, gifts, colours; shared by all modes

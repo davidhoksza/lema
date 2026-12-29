@@ -1,5 +1,7 @@
 import {P0,LN,at,cub,PET,star5,LIGHT,DARK} from './shared.mjs';
 import {X,S,L,K,RB,cir,starP,spots,heart as heartP,things} from './things.mjs';
+import * as C from './serious/cat.mjs';
+import {pet,MF} from './serious/parts.mjs';
 
 // Micka's bows, collars, socks, friends and sky
 const bow=(a,b,x='')=>P0('M206 44Q170 14 164 36Q160 62 206 44zM206 44Q236 8 246 30Q254 58 206 44z',a)+P0('M196 36Q206 28 216 36Q220 48 210 54Q198 54 196 36z',b)+x;
@@ -83,7 +85,10 @@ things('um',parasol,'-80 -110 160 200',['translate(232 128) rotate(24) scale(1.0
 things('kr',X.kr,'-116 -98 232 160',['translate(150 214) scale(1.22)'],['Křídla','křídla','Motýlí','Andělská','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','Angel','Bat','Dragon','Fire','Rainbow']));
 
 export default {
-id:'micka',version:2,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+id:'micka',version:3,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
+serious:{world:'cat',box:'0 0 400 460',face:'96 -14 292 224',vars:[],figure:C.cat,kinds:{
+bow:{b:'-62 -44 124 80',at:['translate(174 66) rotate(-24) scale(.92)'],draw:C.bow},col:{b:'152 172 168 104',draw:C.collar},sock:{b:'-40 -56 96 98',at:['translate(306 409) scale(.82)','translate(252 407) scale(.98)'],draw:C.sock},fr:{b:'-20 -40 124 148',at:['translate(-24 322) scale(1.18)'],draw:v=>pet(MF[v])},sky:{b:'-90 -90 180 180',draw:C.catSky},
+ku:{at:['translate(192 434) scale(1.3)']},gl:{b:'140 80 190 80',draw:C.lens},to:{at:['translate(362 412) scale(.74)']},kv:{at:['translate(302 82) scale(.62)']},um:{at:['translate(318 176) rotate(20) scale(1.45)']},kr:{at:['translate(196 262) scale(1.4)']}}},
 name:{cs:'Micka',en:'Micka'},
 forms:{cs:{acc:'Micku',ins:'Mickou'}},
 about:{cs:'Mazaná kočka, cesta k pelíšku',en:'A clever cat on the way to her basket'},

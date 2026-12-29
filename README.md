@@ -12,7 +12,7 @@ It has two modules: **S50**, adding and subtracting up to 50, and **N100**, mult
 - After a second mistake a picture explanation, usually in more than one way, and a similar question a little later.
 - The avatars Punťa, Micka, Vichra and Orbit, each with its own path, stars and 66 items.
 - Statistics by day, week, month and year, several children on one device, a parents section behind a PIN where a module can be hidden or started at a higher level.
-- Czech (default) and English, two looks, phones and tablets with Android 8 or newer.
+- Czech (default) and English, four looks (calm card, comic, ink comic, anime film), phones and tablets with Android 8 or newer.
 
 ## Installing and updating
 
