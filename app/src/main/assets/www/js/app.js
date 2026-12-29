@@ -61,10 +61,10 @@ function map(){const p=pack(),cur=front();
 const strips=()=>`${title()}<div class="strips">${mode().levels.map((e,i)=>{const s=state(i);return`<button data-lv="${i}" class="${CLS[s]}" aria-disabled="${s==='locked'}"><span><b>${t('lv',{n:i+1})}</b>${lvName(i)}</span><i>${s==='locked'?LOCK:e}</i>${i===levels()-1?goalIcon():''}<small>${s==='open'?'':t('lv.'+s)}</small></button>`}).join('')}</div>`;
 
 /* ---- items ---- */
-/* items cost stars only in the wardrobe, the end of a round offers just the gift */
+/* items cost stars only in the wardrobe, the end of a round offers just the gift; what the child cannot take now stays a secret */
 const canBuy=k=>S.scr==='shop'&&avail(k);
 const wares=k=>{const w=W(),own=w.own[k.id]||[],gift=w.gifts[k.id]>0;return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,no=!has&&!gift&&(!canBuy(k)||w.stars<5);
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}><svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):canBuy(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t('shop.secret')}</b>`:`<svg viewBox="${k.box}" aria-hidden="true" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g${k.rot?` transform="${k.rot}"`:''}>${it.svg}</g></svg><b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):gift?t('shop.pick'):canBuy(k)?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 const closet=()=>{const k=kinds()[S.kind],g=W().gifts[k.id],n=lvOf(k)+1;return`<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${kinds().map((x,j)=>`<button data-kind="${j}" aria-pressed="${j===S.kind}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${W().gifts[x.id]?' <u>'+W().gifts[x.id]+'</u>':''}</button>`).join('')}</div><p class="mute">${g?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n})}</p>${wares(k)}`};
 
 /* ---- screen parts ---- */
@@ -115,7 +115,7 @@ explain:()=>{const p=S.q[S.i],ws=mode().ways(p),w=ws[S.tab],end=S.step>=w.cap.le
 <div class="tabs" role="group" aria-label="${t('exp.ways')}">${ws.map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab}">${x.name}</button>`).join('')}</div>${w.draw(S.step)}<p class="cap" aria-live="polite">${w.cap[S.step]}</p>
 ${end?`<div class="row" style="margin:0"><button class="big y" data-step="0">${t('exp.again')}</button><button class="big" id="pri" data-act="next">${t(S.demo?'back':'exp.next')}</button></div>`:`<button class="big" id="pri" data-step="${S.step+1}">${t('exp.step')}</button>`}`},
 end:()=>{const r=S.res,hard=S.q.filter(p=>p.r==='bad'),k=kindOf(S.lv),more=r.up&&S.lv<levels()-1;return`<h1>${r.up?t('end.up',{n:S.lv+1}):t('end.done')}</h1>
-<div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for')}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
+<div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for',{n:r.st-r.bonus})}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
 <p>${t('end.first',{a:r.ok,b:S.q.length})} ${r.up?'':t('end.need')}</p>${hard.length?`<p class="mute">${t('end.return')} ${hard.map(p=>`<span style="white-space:nowrap">${mode().text(p)}</span>`).join(', ')}</p>`:''}
 ${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
 <div class="row"><button class="big y" data-go="home">${t('end.levels')}</button><button class="big" data-lv="${more?S.lv+1:S.lv}">${t(more?'end.nextLv':'end.more')}</button></div>`},

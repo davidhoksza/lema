@@ -55,7 +55,8 @@ h2{font-size:25px;line-height:1.1;font-weight:800}
 .wares button{padding:5px 3px;border-radius:14px;background:var(--soft);font-size:13px;line-height:1.15;min-height:96px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .wares b{font-weight:700}.wares svg{display:block;height:44px;width:76px;max-width:100%}
 .wares [aria-pressed=true]{border-color:var(--btn)}.wares .gift{border:3px dashed var(--btn)}
-.wares button:disabled{opacity:.5;cursor:default}
+.wares button:disabled{opacity:.8;cursor:default}
+.wares i{height:44px;font-style:normal;font-weight:800;font-size:38px;line-height:44px;color:var(--btn)}
 #app .kinds{gap:4px;margin:8px -6px 4px;flex-wrap:nowrap}#app .kinds button{flex:1 1 auto;padding:0 6px;font-size:14px}.kinds .shut{opacity:.6}
 u{text-decoration:none;display:inline-block;background:var(--btn);color:var(--at);border-radius:10px;padding:0 7px;font-size:13px}
 .B .play .fr,.B .explain .fr{transform:translateY(-78px)}

@@ -26,8 +26,8 @@ export function buildRound(M,mode,lv,size,now=Date.now()){
  const out=[],at=new Set(olds.map((_,o)=>Math.min(size-1,Math.floor((o+1)*size/nOld))-1));
  for(let i=0;i<size;i++)out.push(at.has(i)?olds.shift():news.shift());
  return out}
-/** Stars for a round: 5 for finishing and up to 5 for accuracy. */
-export const bonus=a=>a===1?5:a>=PASS?3:a>=.6?1:0;
+/** Stars for a round: 2 for finishing and 2 more without a mistake. An item costs 5. */
+export const bonus=a=>a===1?2:0;
 /** Most common mistakes: questions with the most mistakes that are not mastered yet. */
 export const mistakes=(M,mode,n=6)=>Object.entries(M.facts).filter(([,f])=>f.w&&f.b<4).sort((a,b)=>b[1].w-a[1].w||a[1].b-b[1].b).slice(0,n).map(([k,f])=>({p:{...mode.parse(k),lv:f.lv},w:f.w,n:f.n}));
 
@@ -37,10 +37,10 @@ export const frontier=(W,start,n)=>{let i=start;while(i<n&&W.done.includes(i))i+
 export const isOpen=(W,start,n,i)=>i<=frontier(W,start,n)||W.done.includes(i);
 /** Records the end of a round and returns what to show. kind = the kind of items for the level from the avatar package. */
 export function finish(M,W,lv,round,kind){
- const ok=round.filter(p=>p.r==='ok').length,acc=ok/round.length,up=acc>=PASS,b=bonus(acc),r={ok,bonus:b,st:5+b,up,full:false};
+ const ok=round.filter(p=>p.r==='ok').length,acc=ok/round.length,up=acc>=PASS,b=bonus(acc),r={ok,bonus:b,st:2+b,up,full:false};
  M.acc[lv]=acc;W.stars+=r.st;
  if(up){const own=(W.own[kind.id]||[]).length,all=kind.items.length;
-  if(own>=all){r.full=true;W.stars+=5}else W.gifts[kind.id]=Math.min((W.gifts[kind.id]||0)+1,all-own);
+  if(own>=all){r.full=true;W.stars+=2}else W.gifts[kind.id]=Math.min((W.gifts[kind.id]||0)+1,all-own);
   W.cape=true;if(!W.done.includes(lv))W.done.push(lv)}
  return r}
 /** Takes an item as a gift or buys it for 5 stars. Returns false when that is not possible. */
