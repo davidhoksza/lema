@@ -21,7 +21,7 @@ snap() { # a smaller copy goes to the log so that it can be seen without downloa
   echo "SCREENSHOT $1 $(convert "screenshots/$1.png" -resize 420x -quality 70 jpg:- | base64 -w0)"
 }
 snap path
-adb shell input tap 260 2000; sleep 4; snap tap
+adb shell input tap 540 2070; sleep 4; snap tap
 in_front() { adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$app"; }
 # the first Back leads from the wardrobe to the path, the second out of the app
 adb shell input keyevent KEYCODE_BACK; sleep 3; in_front || { echo "Back closed the app too early"; exit 1; }
