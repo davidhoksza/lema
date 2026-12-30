@@ -2,6 +2,7 @@ package io.github.davidhoksza.lema
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
@@ -53,35 +54,63 @@ class Bridge(private val activity: MainActivity) {
 
     @JavascriptInterface fun openReleases() = activity.open(Uri.parse("$REPO/releases/latest"))
 
-    /** Asks GitHub for the latest release at most once a day and returns the remembered answer in between. */
+    /**
+     * Asks GitHub for the latest release at most once a day and returns the remembered answer in between.
+     * With [now] it always asks and an answer is only what GitHub has just said.
+     */
     @JavascriptInterface
-    fun latestVersion(id: String) {
-        val now = System.currentTimeMillis()
+    fun latestVersion(id: String, now: Boolean) {
+        val time = System.currentTimeMillis()
         val known = prefs.getString("latest", null)
-        if (now - prefs.getLong("asked", 0) in 0 until DAY) return activity.result(id, known != null, known)
+        if (!now && time - prefs.getLong("asked", 0) in 0 until DAY && prefs.contains("apk")) {
+            return activity.result(id, known != null, known)
+        }
         Thread {
-            val tag = try {
-                val c = URL(LATEST).openConnection() as HttpURLConnection
-                c.connectTimeout = 10_000
-                c.readTimeout = 10_000
-                c.setRequestProperty("Accept", "application/vnd.github+json")
-                c.setRequestProperty("User-Agent", "LEMA")
-                try {
-                    if (c.responseCode == 200) {
-                        // a release without an APK is still being built, offer it next time
-                        JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                            .takeIf { it.getJSONArray("assets").length() > 0 }?.getString("tag_name")
-                    } else null
-                } finally {
-                    c.disconnect()
-                }
+            val answer = try {
+                askGitHub(time)
             } catch (_: Exception) {
                 null
-            }
-            if (tag != null) prefs.edit().putLong("asked", now).putString("latest", tag).apply()
-            val answer = tag ?: known
+            } ?: known.takeIf { !now }
             activity.result(id, answer != null, answer)
         }.start()
+    }
+
+    private fun askGitHub(time: Long): String? {
+        val c = URL(LATEST).openConnection() as HttpURLConnection
+        c.connectTimeout = 10_000
+        c.readTimeout = 10_000
+        c.setRequestProperty("Accept", "application/vnd.github+json")
+        c.setRequestProperty("User-Agent", "LEMA")
+        try {
+            if (c.responseCode != 200) return null
+            val release = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            val assets = release.getJSONArray("assets")
+            val apk = (0 until assets.length()).map { assets.getJSONObject(it).getString("browser_download_url") }
+                .find { it.startsWith("$REPO/releases/download/") && it.endsWith(".apk") }
+            // a release without an APK is still being built, offer it next time
+                ?: return prefs.getString("latest", null) ?: BuildConfig.VERSION_NAME
+            val tag = release.getString("tag_name")
+            prefs.edit().putLong("asked", time).putString("latest", tag).putString("apk", apk).apply()
+            return tag
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** Whether Android lets this app install, a parent allows it once in the settings. */
+    @JavascriptInterface fun mayInstall(): Boolean = activity.packageManager.canRequestPackageInstalls()
+
+    @JavascriptInterface
+    fun allowInstall(id: String) = activity.launch(
+        MainActivity.ALLOW, id,
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
+    )
+
+    /** Downloads the version found last and opens the system installer. The page hears back in lemaUpdate. */
+    @JavascriptInterface
+    fun update() {
+        val apk = prefs.getString("apk", null) ?: return activity.js("lemaUpdate('error')")
+        activity.updater.run(apk)
     }
 
     private companion object {

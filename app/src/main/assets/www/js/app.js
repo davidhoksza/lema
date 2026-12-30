@@ -18,7 +18,7 @@ const LOCK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><
 const BACK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ---- state ---- */
-let doc,packs=[],update='',adult=false,paused=null,nextT,talkT,last='',shown='';
+let doc,packs=[],update='',adult=false,paused=null,nextT,talkT,last='',shown='',enterT,upd='';
 const S0={scr:'home',m:'',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,grp:'',hint:false,bad:[],prev:null,msg:'',ask:null};
 let S={...S0};
 const kid=()=>doc.profiles[doc.current],set=()=>doc.settings;
@@ -97,12 +97,12 @@ const onHome=()=>S.scr==='home';
 const canBuy=()=>S.scr==='shop';
 const icon=(k,i)=>{const a=art(),d=a?a.kinds[k.id]:k;return`<svg viewBox="${d.box}" aria-hidden="true"${a?'':' stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'}><g${d.rot?` transform="${d.rot}"`:''}>${d.items[i].svg}</g></svg>`};
 const wares=k=>{const w=W(),own=w.own[k.id]||[],is=itemOpen(k);return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,ok=is(i),gift=ok&&w.gifts[k.id]>0,no=!has&&!gift&&(!ok||!canBuy()||w.stars<5),rare=i>=k.rare;
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''} ${rare?'rare':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):!ok?t('lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):gift?t('shop.pick'):canBuy()?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''} ${rare?'rare':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):!ok?t(rare?'shop.rareLv':'lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):gift?t('shop.pick'):canBuy()?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
 /* items are grouped by the mode they come from; those of a hidden mode stay visible once the child has some */
 const groups=()=>Object.keys(MODES).filter(m=>{const l=pack().kinds.filter(k=>homeOf(k)===m);return l.length&&(!hidden(m)||l.some(k=>W().own[k.id]?.length||W().gifts[k.id]))});
 const badge=n=>n?` <u>${n}</u>`:'';
 const closet=()=>{const gs=groups(),grp=gs.includes(S.grp)?S.grp:gs.includes(sec().mode)?sec().mode:gs[0],l=kinds(grp),k=l[S.kind]||l[0],gift=W().gifts[k.id],n=lvOf(k)+1;
-return`${gs.length>1?`<div class="tabs from" role="group" aria-label="${t('shop.groups')}">${gs.map(m=>`<button data-grp="${m}" aria-pressed="${m===grp}">${t('shop.'+m)}${badge(kinds(m).some(x=>W().gifts[x.id])&&t('home.gift'))}</button>`).join('')}</div>`:''}<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${l.map((x,j)=>`<button data-kind="${j}" aria-pressed="${x===k}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${badge(W().gifts[x.id])}</button>`).join('')}</div><p class="mute">${gift?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n})}${k.rare===undefined?'':' '+t('shop.rareHow',{n:n+l.length})}</p>${wares(k)}`};
+return`${gs.length>1?`<div class="tabs from" role="group" aria-label="${t('shop.groups')}">${gs.map(m=>`<button data-grp="${m}" aria-pressed="${m===grp}">${t('shop.'+m)}${badge(kinds(m).some(x=>W().gifts[x.id])&&t('home.gift'))}</button>`).join('')}</div>`:''}<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${l.map((x,j)=>`<button data-kind="${j}" aria-pressed="${x===k}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${badge(W().gifts[x.id])}</button>`).join('')}</div><p class="mute">${gift?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n,m:t('shop.in'+homeOf(k))})}${k.rare===undefined?'':' '+t('shop.rareHow',{n:n+l.length})}</p>${wares(k)}`};
 
 /* ---- screen parts ---- */
 const bar=(h,to='menu')=>`<div class="bar"><button data-go="${to}" aria-label="${t('back')}">${BACK}</button><h1>${h}</h1></div>`;
@@ -142,7 +142,7 @@ kids:()=>`${Object.keys(doc.profiles).length>1&&!S.prev?`<h1 style="margin-botto
 menu:()=>`${bar(t('menu.title'),'home')}<div class="list">${[['stats'],['look'],['kids'],['parents']].map(([k])=>`<button class="big y" data-go="${k}">${t('menu.'+k)}${k==='parents'&&update?` <u>${t('menu.update')}</u>`:''}</button>`).join('')}</div>`,
 stats,
 home:()=>`${look1()==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>`,
-who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length%3?'':'c3'}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===kid().avatar}"><svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${kid().avatar?`<button class="big" data-act="back">${t('back')}</button>`:''}`,
+who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length%3?'':'c3'}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===kid().avatar}"><svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${kid().avatar?`<button class="big" data-act="back">${S.prev&&S.was===kid().avatar?t('back'):t('who.play',{ins:form(pack(),'ins')})}</button>`:''}`,
 look:()=>{const q='<text x="50" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="',k=(c,y)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i%3*25}" y="${y+(i>2?14:0)}" width="22" height="11" rx="4" fill="${c}"/>`).join(''),L=look1();
 return`<h1>${t('look.title')}</h1><h2 style="margin-top:12px">${t('look.style')}</h2><div class="pickers">
 <button data-look="B" aria-pressed="${L==='B'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="var(--flat)"/><circle cx="34" cy="26" r="13" fill="#dc9140" stroke="#2a1c14" stroke-width="2"/><rect x="10" y="34" width="80" height="30" rx="9" fill="var(--panel)"/>${q}var(--ink)">17 + 25</text>${k('var(--panel)',70)}</svg>${t('look.B')}</button>
@@ -164,14 +164,18 @@ end:()=>{const r=S.res,hard=S.q.filter(p=>p.r==='bad'),k=kindOf(S.lv),more=r.up&
 <p>${t('end.first',{a:r.ok,b:S.q.length})} ${r.up?'':t('end.need')}</p>${hard.length?`<p class="mute">${t('end.return')} ${hard.map(p=>`<span style="white-space:nowrap">${mode().text(p)}</span>`).join(', ')}</p>`:''}
 ${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
 <div class="row"><button class="big y" data-go="home">${t('end.levels')}</button><button class="big" data-lv="${more?S.lv+1:S.lv}">${t(more?'end.nextLv':'end.more')}</button></div>`},
-parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new',{v:esc(update)})} <button class="sm" data-act="get" style="background:var(--btn);color:var(--at)">${t('par.get')}</button></p>`:''}
+parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new',{v:esc(update)})} ${busy()?'':`<button class="sm" data-act="install" style="background:var(--btn);color:var(--at)">${t('par.get')}</button>`}</p>`:''}${updLine()}
 <div class="opt"><span>${t('par.lang')}</span>${langs()}</div><div class="opt"><span>${t('par.round')}</span>${seg('round',[10,12,15].map(n=>[n,n]),set().round,t('par.round'))}</div>
 <div class="sec"><h2>${t('par.kids')}</h2><p class="mute">${t('par.modesNote')}</p>${Object.entries(doc.profiles).map(([id,p])=>`<div class="kid">${S.edit===id?`<label for="name">${t('hi.name')}</label><input id="name" maxlength="20" autocomplete="off" value="${esc(p.name)}"><div class="acts" style="margin-top:8px"><button class="sm" data-act="rename">${t('done')}</button></div>`:`<b style="font-size:20px">${esc(p.name)}</b>${Object.keys(MODES).map(m=>{const L=MODES[m].levels.length,at=id+'-'+m,name=t('mode.'+m);return`<div class="mod"><b>${name}</b><div class="opt"><span>${t('par.show')}</span>${onoff('show-'+at,!hidden(m,p),`${t('par.show')}: ${name}`)}</div>${hidden(m,p)?'':`<div class="opt ${L>6?'many':''}"><span>${t('par.start')}</span>${seg('start-'+at,MODES[m].levels.map((_,i)=>[i,i+1]),p.modes[m]?.start||0,`${t('par.start')}: ${name}`)}</div>${MODES[m].choices?`<div class="opt many"><span>${t('par.answers')}</span>${seg('easy-'+at,[[0,t('par.mixed')],[1,t('par.easy')]],p.modes[m]?.easy?1:0,t('par.answers'))}</div>`:''}`}</div>`}).join('')}<div class="acts"><button class="sm" data-act="edit:${id}">${t('par.rename')}</button><button class="sm" data-act="delete:${id}">${t('par.delete')}</button></div>`}</div>`).join('')}<button class="sm" data-act="addkid">${t('kids.add')}</button></div>
 <div class="sec"><h2>${t('par.avatars')}</h2><p class="mute">${t('par.avatarsNote')}</p>${packs.map(p=>`<div class="opt"><span>${esc(pick2(p.name))}${p.builtin?'':` <button class="sm" data-act="unpack:${p.id}">${t('par.remove')}</button>`}</span>${onoff('avatar-'+p.id,!set().off.includes(p.id),esc(pick2(p.name)))}</div>`).join('')}<button class="sm" data-act="import">${t('par.import')}</button></div>
 <div class="sec"><h2>${t('par.exp')}</h2><p class="mute">${t('par.expNote')}</p><div class="acts">${Object.values(MODES).flatMap(m=>m.demos.map((p,i)=>`<button class="sm" data-act="demo:${m.id}:${i}">${m.text(p).replace(' = _','')}</button>`)).join('')}</div></div>
 <div class="sec"><h2>${t('par.pin')}</h2><div class="acts"><button class="sm" data-act="newpin">${t(doc.pin?'par.pinChange':'par.pinSet')}</button>${doc.pin?`<button class="sm" data-act="nopin">${t('par.pinOff')}</button>`:''}</div></div>
 <div class="sec"><h2>${t('par.data')}</h2><p class="mute">${t('par.dataNote')}</p><div class="acts"><button class="sm" data-act="backup">${t('par.backup')}</button><button class="sm" data-act="restore">${t('par.restore')}</button></div></div>
-<div class="sec"><h2>${t('par.version',{v:esc(N.version())})}</h2><div class="opt"><span>${t('par.updates')}</span>${onoff('updates',set().updates,t('par.updates'))}</div><p class="mute">${t('par.updatesNote')}</p></div>`};
+<div class="sec"><h2>${t('par.version',{v:esc(N.version())})}</h2><div class="opt"><span>${t('par.updates')}</span>${onoff('updates',set().updates,t('par.updates'))}</div><p class="mute">${t('par.updatesNote')}</p>${upd==='ask'||busy()?'':`<button class="sm" data-act="${update?'install':'check'}">${t(update?'par.get':'par.check')}</button>`}${!upd&&update?`<p class="mute">${t('par.new',{v:esc(update)})}</p>`:''}${updLine(1)}</div>`};
+/* a new version: upd is '', ask, none, a percentage, or how the installation ended */
+const busy=()=>/^\d/.test(upd);
+const updLine=low=>!upd||!low&&!update?'':`<p class="${low?'mute':'msg'}" ${low?'':'role="status"'} data-upd>${busy()?t('upd.load',{n:upd}):t('upd.'+upd)}${/offline|error|denied/.test(upd)&&update?` <button class="sm" data-act="get">${t('upd.web')}</button>`:''}</p>`;
+const updTell=x=>{const was=busy();upd=x;if(S.scr!=='parents')return;if(was&&busy())document.querySelectorAll('[data-upd]').forEach(e=>e.textContent=t('upd.load',{n:x}));else if(!S.edit)draw()};
 
 /* ---- drawing ---- */
 // copies of a figure get their own ids so that clip paths of two drawings do not clash
@@ -194,7 +198,8 @@ function look(){const p=pack(),v=palette().vars,root=document.documentElement,L=
  $('top').innerHTML=kid()&&kid().avatar?`<span id="stars" aria-label="${t('top.stars',{n:W().stars})}">${STAR}${W().stars}</span><button id="ba" data-act="who">${t('top.avatar')}</button><button data-act="menu">${t('top.menu')}</button>`:'';
  if(a){const c=a.palettes[palette().id];return N.bars(!nav&&dark(onPath()?c.zsky:c.back))}
  N.bars(dark(nav||L==='D'||PLAIN.includes(S.scr)&&L!=='B'?v.panel:onPath()?v.sky2:v.flat))}
-function draw(top){tick(S.scr==='play'&&!S.fb&&!S.tries&&!document.hidden);
+function draw(top){if(paused&&S.scr!=='who'&&paused.av!==kid()?.avatar)paused=null;
+ tick(S.scr==='play'&&!S.fb&&!S.tries&&!document.hidden);
  $('app').className=PLAIN.includes(S.scr)?'plain':S.scr==='home'&&!onPath()?'levels':S.scr;
  // dots above the keypad leave less room for the figure
  if(S.scr==='play'){const p=S.q[S.i];$('app').classList.toggle('helped',p.m==='w'&&(p.d||S.hint))}
@@ -218,7 +223,7 @@ function submit(){const p=S.q[S.i];if(S.fb==='ok'||!S.typed||mode().rest?.(p)&&S
  if(S.tries<2){S.fb='no';draw();S.fb='';return talk('no','think')}
  p.r='bad';if(S.q.filter(q=>q.sim).length<3)S.q.splice(Math.min(S.i+3,S.q.length),0,mode().similar(p));
  Object.assign(S,{scr:'explain',tab:0,step:0});draw(1);talk('exp','think')}
-const stop=()=>{clearTimeout(nextT);tick(false);if(/play|explain/.test(S.scr)&&!S.demo)paused=S};
+const stop=()=>{clearTimeout(nextT);tick(false);if(/play|explain/.test(S.scr)&&!S.demo){paused=S;S.av=kid().avatar}};
 const goOn=()=>{S=paused;paused=null;showSec(S.m,S.lv);draw(1);resume()};
 
 /* ---- PIN ---- */
@@ -249,9 +254,9 @@ const loadPacks=async()=>{const base=new URL('../avatars/',import.meta.url),ids=
 async function restoreFrom(){const f=await N.openFile();if(!f.ok)return f.data==='cancel'?draw():say(t('par.fileBad'));
  try{const d=D.restore(doc,f.data);doc=d;setLang(set().lang);paused=null;save();return true}catch(e){say(t(e.message==='newer'?'par.newer':'par.restoreBad'))}}
 const ACT={
- who:()=>{if(S.scr==='who')return;stop();go('who',{prev:S,say:hello()})},
+ who:()=>{if(S.scr==='who')return;stop();go('who',{prev:S,was:kid().avatar,say:hello()})},
  menu:()=>{stop();go('menu')},
- back:()=>{const p=S.prev;if(S.scr==='look')return go('menu');if(p&&p===paused)return goOn();if(/end|shop|look/.test(p?.scr)){S=p;return draw(1)}home()},
+ back:()=>{let p=S.prev;if(S.scr==='who'&&S.was!==kid().avatar)p=paused=null;if(S.scr==='look')return go('menu');if(p&&p===paused)return goOn();if(/end|shop|look/.test(p?.scr)){S=p;return draw(1)}home()},
  quit:()=>{stop();home()},continue:()=>goOn(),next,
  hint:()=>{S.hint=true;SND.key();draw()},
  demo:x=>{const[m,i]=x.split(':');go('explain',{m,demo:true,q:[MODES[m].demos[i]]});talk('exp','think')},
@@ -268,7 +273,9 @@ const ACT={
  backup:async()=>{const r=await N.saveFile(`lema-backup-${D.dayKey()}.json`,D.backupText(doc));if(r.ok)say(t('par.backupOk'));else if(r.data!=='cancel')say(t('par.fileBad'))},
  restore:()=>ask(t('par.restoreAsk'),t('par.restoreYes'),async()=>{S.ask=null;if(await restoreFrom())say(t('par.restoreOk'))}),
  restore0:async()=>{if(await restoreFrom())begin()},
- get:()=>N.openReleases(),yes:()=>S.ask?.act(),no:()=>{S.ask=null;draw()}};
+ get:()=>N.openReleases(),install:()=>N.install(updTell),
+ check:async()=>{updTell('ask');const r=await N.latest(true);if(r.ok)found(r.data);updTell(!r.ok?'offline':update?'':'none')},
+yes:()=>S.ask?.act(),no:()=>{S.ask=null;draw()}};
 function change(k,v){const s=set();
  if(k==='lang'){if(S.scr==='hi')S.name=$('name').value;s.lang=v;setLang(v);S.say=hello()}
  else if(k==='round')s.round=+v;
@@ -281,10 +288,9 @@ function change(k,v){const s=set();
  save();noise();draw()}
 function buy(d){const[k,n]=d.split(':'),i=+n,kind=pack().kinds.find(x=>x.id===k),w=W();if(!X.take(w,kind,i,itemOpen(kind),canBuy()))return;
  const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();document.querySelector(`[data-buy="${d}"]`).focus({preventScroll:true});if(!on){SND.ok();talk('wear','happy')}}
-function who(id){if(id===kid().avatar)return ACT.back();const first=!kid().avatar;
- // the old avatar runs off, the new one runs into its own world
- if(!first)$('actor').classList.add('leave');paused=null;clearTimeout(nextT);
- nextT=setTimeout(()=>{kid().avatar=id;save();home();noise();const c=$('app').classList;c.add('enter');setTimeout(()=>c.remove('enter'),900);SND.win()},calm||first?0:420)}
+// the child can look at more avatars: the chosen one runs in and the screen stays, a round ends only on leaving with another avatar
+function who(id){if(id===kid().avatar)return;kid().avatar=id;save();S.say=hello();S.mood='';draw();noise();SND.key();
+ document.querySelector(`[data-who="${id}"]`).focus({preventScroll:true});const c=$('app').classList;c.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>c.remove('enter'),900)}
 const goto=k=>{if(k!=='parents'&&k!=='pin')adult=false;
  if(k==='parents'&&!doc.pin)adult=true;
  if(k==='parents')return go(doc.pin&&!adult?'pin':'parents');
@@ -322,8 +328,10 @@ window.lemaBack=()=>{if(S.ask)return ACT.no();
 
 /* ---- start ---- */
 function begin(){const n=Object.keys(doc.profiles).length;if(!n)return go('hi');if(n>1)return go('kids');kid().avatar?home():go('who',{say:hello()})}
-async function checkUpdate(){if(!set().updates)return;const r=await N.latest();if(!r.ok)return;const num=v=>/^v?\d+(\.\d+)*$/.test(v)?v.replace(/^v/,'').split('.').map(Number):null,a=num(r.data),b=num(N.version());if(!a||!b)return;
- for(let i=0;i<3;i++){const x=(a[i]||0)-(b[i]||0);if(x<0)return;if(x>0){update=r.data.replace(/^v/,'');if(S.scr==='menu')draw();return}}}
+// remembers a version newer than this one; a test build counts as the version it is made from
+const found=tag=>{const num=v=>/^v?\d+(\.\d+)*(-debug)?$/.test(v)?v.replace(/^v|-.*/g,'').split('.').map(Number):null,a=num(tag),b=num(N.version());if(!a||!b)return;
+ for(let i=0;i<3;i++){const x=(a[i]||0)-(b[i]||0);if(x<0)return;if(x>0){update=tag.replace(/^v/,'');return}}};
+async function checkUpdate(){if(!set().updates)return;const r=await N.latest();if(!r.ok)return;found(r.data);if(update&&S.scr==='menu')draw()}
 const[now,prev]=N.load();
 doc=null;let newer=false;
 for(const x of [now,prev])if(!doc)try{doc=D.readDoc(x);if(now&&!(doc&&x===now))N.quarantine()}catch{newer=true;N.quarantine()}

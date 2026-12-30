@@ -29,6 +29,8 @@ import java.io.InputStream
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bridge: Bridge
+    lateinit var updater: Updater
+        private set
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
@@ -38,6 +40,7 @@ class MainActivity : Activity() {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         edgeToEdge()
+        updater = Updater(this)
         bridge = Bridge(this)
         web = WebView(this).apply {
             setBackgroundColor(Color.rgb(0x22, 0xa7, 0xd6))
@@ -76,6 +79,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        updater.close()
         web.destroy()
         super.onDestroy()
     }
@@ -152,6 +156,8 @@ class MainActivity : Activity() {
     override fun onActivityResult(request: Int, code: Int, data: Intent?) {
         val (id, text) = pending ?: return
         pending = null
+        // the settings screen never says what was chosen there
+        if (request == ALLOW) return result(id, bridge.mayInstall(), null)
         if (code != RESULT_OK) return result(id, false, "cancel")
         if (request == LOCK) return result(id, true, null)
         val uri = data?.data ?: return result(id, false, "error")
@@ -226,6 +232,7 @@ class MainActivity : Activity() {
         const val SAVE = 1
         const val OPEN = 2
         const val LOCK = 3
+        const val ALLOW = 4
 
         @Suppress("DEPRECATION")
         private const val EDGE = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or

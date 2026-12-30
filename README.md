@@ -1,6 +1,6 @@
 # LEMA
 
-LEarn Math with Avatar: an Android app in which primary school children practise arithmetic with an animated avatar. It works without internet, accounts or ads, and progress stays on the device.
+LEarn Math with Avatar: an Android app in which primary school children practise arithmetic with an animated avatar. It works without internet, accounts or ads, and progress stays on the device. The internet is used only to look for a new version and to download it when a parent asks for it.
 
 It has two modules: **S50**, adding and subtracting up to 50, and **N100**, multiplying and dividing up to 100.
 
