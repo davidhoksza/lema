@@ -57,8 +57,8 @@ export function finish(M,W,done,lv,round,kind,open){
   W.cape=true}
  return r}
 /** Takes an open item as a gift or buys it for 5 stars. Returns false when that is not possible. */
-export function take(W,kind,i,open,canBuy){const own=W.own[kind.id]??=[];
+export function take(W,kind,i,open){const own=W.own[kind.id]??=[];
  if(own.includes(i))return true;
  if(!open(i))return false;
- if(W.gifts[kind.id]>0)W.gifts[kind.id]--;else{if(!canBuy||W.stars<5)return false;W.stars-=5}
+ if(W.gifts[kind.id]>0)W.gifts[kind.id]--;else{if(W.stars<5)return false;W.stars-=5}
  own.push(i);W.gifts[kind.id]=Math.min(W.gifts[kind.id]||0,left(W,kind,open));return true}

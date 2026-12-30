@@ -19,7 +19,7 @@ const BACK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><
 
 /* ---- state ---- */
 let doc,packs=[],update='',adult=false,paused=null,nextT,talkT,last='',shown='',enterT,upd='';
-const S0={scr:'home',m:'',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,grp:'',hint:false,bad:[],prev:null,msg:'',ask:null};
+const S0={scr:'home',m:'',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,grp:'',hint:false,bad:[],prev:null,msg:'',ask:null,fit:null,paid:0};
 let S={...S0};
 const kid=()=>doc.profiles[doc.current],set=()=>doc.settings;
 /* The level selection shows one section of a mode at a time: adding, multiplying, dividing. A round keeps its mode in S.m. */
@@ -93,11 +93,15 @@ const tabs=()=>onHome()&&sections().length>1?sections().map(s=>`<button data-sec
 const onHome=()=>S.scr==='home';
 
 /* ---- items ---- */
-/* items cost stars only in the wardrobe, the end of a round offers just the gift; what the child cannot take now stays a secret */
-const canBuy=()=>S.scr==='shop';
+/* an item is tried on first (S.fit) and taken with a button, as a gift or for stars; what no completed level has opened yet stays a secret */
+const PRICE=5,giftOf=(k,i)=>itemOpen(k)(i)&&W().gifts[k.id]>0,fitted=()=>S.fit&&{k:pack().kinds.find(k=>k.id===S.fit.k),i:S.fit.i};
 const icon=(k,i)=>{const a=art(),d=a?a.kinds[k.id]:k;return`<svg viewBox="${d.box}" aria-hidden="true"${a?'':' stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'}><g${d.rot?` transform="${d.rot}"`:''}>${d.items[i].svg}</g></svg>`};
-const wares=k=>{const w=W(),own=w.own[k.id]||[],is=itemOpen(k);return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),on=w.wear[k.id]===i,ok=is(i),gift=ok&&w.gifts[k.id]>0,no=!has&&!gift&&(!ok||!canBuy()||w.stars<5),rare=i>=k.rare;
-return`<button data-buy="${k.id}:${i}" class="${!has&&gift?'gift':''} ${rare?'rare':''}" aria-pressed="${on}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${has?t(on?'shop.on':'shop.use'):!ok?t(rare?'shop.rareLv':'lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):gift?t('shop.pick'):canBuy()?t('shop.buy'):t('lv.locked')}</button>`}).join('')}</div>`};
+const wares=k=>{const w=W(),own=w.own[k.id]||[],is=itemOpen(k);return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),fit=S.fit?.k===k.id&&S.fit.i===i,no=!has&&!is(i),gift=!has&&giftOf(k,i),rare=i>=k.rare;
+return`<button data-buy="${k.id}:${i}" class="${gift?'gift':''} ${rare?'rare':''} ${fit?'fitting':''}" aria-pressed="${fit||!S.fit&&w.wear[k.id]===i}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${fit?t('shop.fit'):has?t(w.wear[k.id]===i?'shop.on':'shop.use'):no?t(rare?'shop.rareLv':'lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):t(gift?'shop.pick':'shop.buy')}</button>`}).join('')}</div>${counter()}`};
+/* the bar under the items: the figure trying an item on with its price, or what has just been paid */
+const counter=()=>{const f=fitted(),n=W().stars;if(!f)return S.paid?`<div class="fit paid" role="status">${STAR}<div><b>${t('pay.done',{n:S.paid})}</b><span>${tn('pay.left',n)}</span></div></div>`:'';
+ const p=pack(),gift=giftOf(f.k,f.i),few=!gift&&n<PRICE;
+ return`<div class="fit"><svg id="fitting" viewBox="${(art()||p).box}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'b')}</svg><div role="status"><b>${esc(pick2(f.k.items[f.i].name))}</b><span>${gift?t('pay.gift'):few?tn('pay.need',PRICE-n):`${tn('pay.have',n)} ${tn('pay.after',n-PRICE)}`}</span></div><button class="big" data-act="take" ${few?'disabled':''}>${t(gift?'pay.take':'pay.buy')}</button></div>`};
 /* items are grouped by the mode they come from; those of a hidden mode stay visible once the child has some */
 const groups=()=>Object.keys(MODES).filter(m=>{const l=pack().kinds.filter(k=>homeOf(k)===m);return l.length&&(!hidden(m)||l.some(k=>W().own[k.id]?.length||W().gifts[k.id]))});
 const badge=n=>n?` <u>${n}</u>`:'';
@@ -162,7 +166,7 @@ ${end?`<div class="row" style="margin:0"><button class="big y" data-step="0">${t
 end:()=>{const r=S.res,hard=S.q.filter(p=>p.r==='bad'),k=kindOf(S.lv),more=r.up&&S.lv<levels()-1;return`<h1>${r.up?t('end.up',{n:S.lv+1}):t('end.done')}</h1>
 <div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for',{n:r.st-r.bonus})}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
 <p>${t('end.first',{a:r.ok,b:S.q.length})} ${r.up?'':t('end.need')}</p>${hard.length?`<p class="mute">${t('end.return')} ${hard.map(p=>`<span style="white-space:nowrap">${mode().text(p)}</span>`).join(', ')}</p>`:''}
-${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
+${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${W().gifts[k.id]||r.full?'':`<p class="mute">${t('end.buy')}</p>`}${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
 <div class="row"><button class="big y" data-go="home">${t('end.levels')}</button><button class="big" data-lv="${more?S.lv+1:S.lv}">${t(more?'end.nextLv':'end.more')}</button></div>`},
 parents:()=>`${bar(t('par.title'))}${msg()}${update?`<p class="msg">${t('par.new',{v:esc(update)})} ${busy()?'':`<button class="sm" data-act="install" style="background:var(--btn);color:var(--at)">${t('par.get')}</button>`}</p>`:''}${updLine()}
 <div class="opt"><span>${t('par.lang')}</span>${langs()}</div><div class="opt"><span>${t('par.round')}</span>${seg('round',[10,12,15].map(n=>[n,n]),set().round,t('par.round'))}</div>
@@ -185,8 +189,8 @@ const figure=(p,x,a=art(p)||p)=>a.figure.replace(/(id="|url\(#|href="#)(\w+)/g,`
 const thumb=l=>{const p=pack(),a=p.styles[STYLE[l]],c=a.palettes[palette().id],T=l==='T',line=w=>T?`stroke="#140f12" stroke-width="${w}"`:'',id=s=>s.replace(/(id="|url\(#)(\w+)/g,`$1t$2`);
  return`<svg viewBox="0 0 150 150" style="${vars(c)}" aria-hidden="true"><svg viewBox="0 0 390 320" width="150" height="104" preserveAspectRatio="xMidYMax slice">${id(a.back)}</svg><svg viewBox="${a.face}" y="6" width="150" height="98">${figure(p,'t',a)}</svg><path d="M0 100H150V150H0z" fill="${c.back}"/><rect x="10" y="84" width="130" height="38" rx="${T?3:9}" fill="${T?'#fff6e0':'#fff'}" ${line(4)}/><text x="75" y="112" text-anchor="middle" font-size="25" font-weight="800" fill="#17131a">17 + 25</text>${[0,1,2].map(i=>`<rect x="${10+i*45}" y="129" width="40" height="14" rx="${T?2:5}" fill="${i<2?'#fff6e0':c.btn}" ${line(2.5)}/>`).join('')}</svg>`};
 // the drawing in a place for an item is what the figure has while it wears nothing there
-const dress=()=>{const w=kid()?W():D.newWorld(),a=art(),sky=a?$('map').querySelector('.a-sky'):$('sky');$('sky').innerHTML='';for(const k of pack().kinds){const d=a?a.kinds[k.id]:k,it=d.items[w.wear[k.id]],h=it?.svg||'',pos=it?.at||d.at,at=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h;if(k.layer==='sky'){if(sky&&(a||h))sky.innerHTML=at}
- else{const e=$('actor').querySelector('.a-'+k.id),id=k.id+(w.wear[k.id]??'');if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h);
+const dress=()=>{const w=kid()?W():D.newWorld(),wear=S.fit?{...w.wear,[S.fit.k]:S.fit.i}:w.wear,a=art(),sky=a?$('map').querySelector('.a-sky'):$('sky');$('sky').innerHTML='';for(const k of pack().kinds){const d=a?a.kinds[k.id]:k,it=d.items[wear[k.id]],h=it?.svg||'',pos=it?.at||d.at,at=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h;if(k.layer==='sky'){if(sky&&(a||h))sky.innerHTML=at}
+ else for(const f of [$('actor'),$('fitting')]){const e=f?.querySelector('.a-'+k.id),id=k.id+(wear[k.id]??'');if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h);
   // an item with a place of its own, such as a bird on the shoulder
   e.classList.toggle('own',!!it?.at)}}}};
 const dark=c=>{const n=parseInt(c.length<5?c.slice(1,4).replace(/./g,'$&$&'):c.slice(1,7),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<140};
@@ -273,7 +277,7 @@ const ACT={
  backup:async()=>{const r=await N.saveFile(`lema-backup-${D.dayKey()}.json`,D.backupText(doc));if(r.ok)say(t('par.backupOk'));else if(r.data!=='cancel')say(t('par.fileBad'))},
  restore:()=>ask(t('par.restoreAsk'),t('par.restoreYes'),async()=>{S.ask=null;if(await restoreFrom())say(t('par.restoreOk'))}),
  restore0:async()=>{if(await restoreFrom())begin()},
- get:()=>N.openReleases(),install:()=>N.install(updTell),
+ take,get:()=>N.openReleases(),install:()=>N.install(updTell),
  check:async()=>{updTell('ask');const r=await N.latest(true);if(r.ok)found(r.data);updTell(!r.ok?'offline':update?'':'none')},
 yes:()=>S.ask?.act(),no:()=>{S.ask=null;draw()}};
 function change(k,v){const s=set();
@@ -286,8 +290,15 @@ function change(k,v){const s=set();
   if(w==='start')o.start=+v;if(w==='easy')o.easy=v==='1';
   if(w==='show'){if(v==='0'&&Object.keys(MODES).every(x=>x===m||hidden(x,p)))return say(t('par.lastMode'));o.hidden=v==='0';if(o.hidden&&paused?.m===m)paused=null}}
  save();noise();draw()}
-function buy(d){const[k,n]=d.split(':'),i=+n,kind=pack().kinds.find(x=>x.id===k),w=W();if(!X.take(w,kind,i,itemOpen(kind),canBuy()))return;
- const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();document.querySelector(`[data-buy="${d}"]`).focus({preventScroll:true});if(!on){SND.ok();talk('wear','happy')}}
+/** A tap on an item: an owned one is put on or off, another one is only tried on. */
+function buy(d){const[k,n]=d.split(':'),i=+n,w=W();S.paid=0;
+ if(w.own[k]?.includes(i)){S.fit=null;const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();if(!on){SND.ok();talk('wear','happy')}}
+ else{S.fit=S.fit?.k===k&&S.fit.i===i?null:{k,i};SND.key();draw()}
+ const e=document.querySelector(`[data-buy="${d}"]`);e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+/** Takes the item being tried on, as a gift or for stars, and shows what it cost. */
+function take(){const f=fitted(),w=W(),had=w.stars;if(!f||!X.take(w,f.k,f.i,itemOpen(f.k)))return;
+ w.wear[f.k.id]=f.i;S.fit=null;S.paid=had-w.stars;save();draw();SND.ok();talk('wear','happy');document.querySelector(`[data-buy="${f.k.id}:${f.i}"]`).focus({preventScroll:true});
+ if(S.paid)$('stars').insertAdjacentHTML('beforeend',`<em aria-hidden="true">−${S.paid}</em>`),$('stars').classList.add('spent'),setTimeout(()=>document.querySelector('#stars em')?.remove(),2200)}
 // the child can look at more avatars: the chosen one runs in and the screen stays, a round ends only on leaving with another avatar
 function who(id){if(id===kid().avatar)return;kid().avatar=id;save();S.say=hello();S.mood='';draw();noise();SND.key();
  document.querySelector(`[data-who="${id}"]`).focus({preventScroll:true});const c=$('app').classList;c.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>c.remove('enter'),900)}
@@ -304,8 +315,8 @@ document.addEventListener('click',e=>{const d=e.target.closest('button')?.datase
  else if(d.step){S.step=+d.step;SND.key();draw()}
  else if(d.o){S.typed=d.o;submit()}
  else if(d.sec){kid().section=d.sec;save();S.say=open(sec().from)?hello():t('sec.closed');S.mood='';SND.key();draw(1)}
- else if(d.grp){S.grp=d.grp;S.kind=0;S.mood='';draw()}
- else if(d.kind){S.kind=+d.kind;S.mood='';draw()}
+ else if(d.grp){Object.assign(S,{grp:d.grp,kind:0,mood:'',fit:null,paid:0});draw()}
+ else if(d.kind){Object.assign(S,{kind:+d.kind,mood:'',fit:null,paid:0});draw()}
  else if(d.buy)buy(d.buy);
  else if(d.look||d.pal){if(d.look)kid().look=d.look;else W().pal=d.pal;save();draw()}
  else if(d.who)who(d.who);
