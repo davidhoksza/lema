@@ -12,8 +12,17 @@ adb shell settings put global hide_error_dialogs 1 # a slow emulator reports a s
 # Play services update themselves on a fresh emulator and Android then kills every app that uses their fonts, ours included
 adb shell pm disable-user --user 0 com.google.android.gms; sleep 5
 adb install "$apk"; adb install "$test"
+adb shell appops set "$app" REQUEST_INSTALL_PACKAGES allow
 run "OK first run"
 adb install -r "$apk"
+run "OK after update"
+# the app installs a new version by itself: Android ends the test together with the app, so the time of the update decides
+installed() { adb shell dumpsys package "$app" | grep -m1 lastUpdateTime; }
+before=$(installed)
+adb shell am instrument -w -e update yes "$app.test/io.github.davidhoksza.lema.SmokeTest" | tee /tmp/outcome || true
+for i in $(seq 20); do [ "$(installed)" != "$before" ] && break; sleep 2; done
+if [ "$(installed)" = "$before" ]; then echo "The app did not update itself"; adb exec-out screencap -p > screenshots/failure.png; adb logcat -d | grep -E "PackageInstaller|AndroidRuntime|lema" | tail -60; exit 1; fi
+echo "The app updated itself"
 run "OK after update"
 adb shell am start -W -n "$app/io.github.davidhoksza.lema.MainActivity"; sleep 4
 snap() { # a smaller copy goes to the log so that it can be seen without downloading

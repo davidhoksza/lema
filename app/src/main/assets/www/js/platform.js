@@ -19,7 +19,10 @@ export const removePack=id=>{if(N)return N.removePackage(id);const p=packs();del
 /** Asks for the screen lock; data 'none' = no lock is set. */
 export const deviceLock=()=>N?ask(id=>N.deviceLock(id)):Promise.resolve({ok:false,data:'none'});
 export const version=()=>N?N.version():'dev';
-export const latest=()=>N?ask(id=>N.latestVersion(id)):Promise.resolve({ok:false});
+/** The latest version on GitHub; now = ask even if it has been asked today. */
+export const latest=now=>N?ask(id=>N.latestVersion(id,!!now)):Promise.resolve({ok:false});
+/** Downloads and installs the latest version; tell gets the percentage, then confirm, cancel, offline or error. */
+export const install=async tell=>{if(!N)return tell('error');if(!N.mayInstall()&&!(await ask(id=>N.allowInstall(id))).ok)return tell('denied');window.lemaUpdate=tell;tell('0');N.update()};
 export const openReleases=()=>N?N.openReleases():window.open('https://github.com/davidhoksza/lema/releases/latest');
 export const bars=dark=>N?.bars(dark);
 /** The page is running, Android may send the screen insets. */

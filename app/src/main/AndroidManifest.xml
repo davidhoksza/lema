@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- only asks GitHub about new versions, can be turned off in the parents section -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- installs its own new version when a parent asks for it, Android always asks for a confirmation -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
@@ -22,5 +24,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver android:name=".Updater$Receiver" android:exported="false" />
     </application>
 </manifest>
