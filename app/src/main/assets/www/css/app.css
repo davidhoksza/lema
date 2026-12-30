@@ -239,6 +239,13 @@ body{--rest:#d8342b}
 #box2.ok{border-color:#3d9a2c;background:#c9f2b8;color:#17501a}#box2.no{animation:shake .4s}.D .play #box2{background:#fff;color:#2a1c14;border-color:#2a1c14}
 /* the comic question and the answer below it are always on yellow */
 .D .play .dots{--ink:#2a1c14;--tens:#1763c6;--ones:#c44a00;--rest:#96201a}.D .play .after{background:#ffd23b;color:#2a1c14}
+.fit{position:sticky;bottom:8px;z-index:2;display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:18px;background:var(--panel);border:3px solid var(--btn);box-shadow:0 3px 14px #0004;line-height:1.2}
+.fit>svg{width:70px;height:96px;grid-row:1/3}.fit b{display:block;font-size:18px}.fit .big{margin:0;min-height:46px}.fit .big:disabled{opacity:.45}
+.fit.paid{grid-template-columns:auto 1fr;background:#ffd23b;color:#2a1c14;border-color:#2a1c14;animation:pop .35s both}.fit.paid>svg{grid-row:auto;width:44px;height:44px}.fit.paid b,.fit.paid span{font-size:19px}
+.fit .big{padding:0 8px;font-size:18px;white-space:nowrap}.wares button{scroll-margin:70px 0 170px}
+.wares .fitting{border-style:dashed}
+#stars{position:relative}#stars.spent{animation:spent .9s}#stars em{position:absolute;right:4px;top:100%;font-style:normal;font-weight:800;font-size:24px;color:#c3271f;background:#fff;border-radius:12px;padding:0 8px;animation:paid 2.2s forwards}
+@keyframes spent{25%{transform:scale(1.25)}50%{transform:scale(.95)}}@keyframes paid{0%{opacity:0;transform:translateY(-14px)}15%,75%{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
 .wares .rare{border-color:#e0a52c}.wares .rare[aria-pressed=true]{border-color:var(--btn)}
 #app .kinds button{padding:0 4px}
 .mod{padding:8px 0 2px}.kid .mod+.mod{border-top:2px dashed var(--soft)}

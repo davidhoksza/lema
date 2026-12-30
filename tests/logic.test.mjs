@@ -59,8 +59,8 @@ test('items: a multiplication level opens a kind, the matching division level it
  assert.deepEqual(o([],0),[false,false,false]);assert.deepEqual(o([0],0),[true,true,false]);assert.deepEqual(o([0],1),[false,false,false]);assert.deepEqual(o([0,2],0),[true,true,true]);assert.deepEqual(o([3],1),[true,true,true]);
  // a gift never points to an item that is still closed
  const M=D.newMode(),W=D.newWorld(),done=[],open=i=>P.itemOpen(kinds,0,done,i),good=Array(10).fill({r:'ok'});
- for(let i=0;i<2;i++){assert.ok(!P.finish(M,W,done,0,good,kinds[0],open).full);assert.ok(!P.take(W,kinds[0],2,open,true));assert.ok(P.take(W,kinds[0],i,open,false))}
- assert.ok(P.finish(M,W,done,0,good,kinds[0],open).full);assert.equal(W.gifts.a,0);assert.ok(!P.finish(M,W,done,2,good,kinds[0],open).full);assert.ok(P.take(W,kinds[0],2,open,false));
+ for(let i=0;i<2;i++){assert.ok(!P.finish(M,W,done,0,good,kinds[0],open).full);assert.ok(!P.take(W,kinds[0],2,open));assert.ok(P.take(W,kinds[0],i,open))}
+ assert.ok(P.finish(M,W,done,0,good,kinds[0],open).full);assert.equal(W.gifts.a,0);assert.ok(!P.finish(M,W,done,2,good,kinds[0],open).full);assert.ok(P.take(W,kinds[0],2,open));
  // a package without kinds for a mode lends its own
  assert.deepEqual(P.kindsOf({kinds},'N100'),kinds)});
 
@@ -102,8 +102,8 @@ test('rewards: a gift for every completion, a full collection gives stars, buyin
  const M=D.newMode(),W=D.newWorld(),kind={id:'cap',items:[1,2]},done=[],all=()=>true,good=Array(10).fill({r:'ok'}),bad=[...Array(7).fill({r:'ok'}),...Array(3).fill({r:'bad'})];
  let r=P.finish(M,W,done,0,bad,kind,all);assert.ok(!r.up);assert.equal(W.stars,2);assert.equal(W.gifts.cap,undefined);
  r=P.finish(M,W,done,0,good,kind,all);assert.ok(r.up);assert.equal(W.stars,6);assert.equal(W.gifts.cap,1);assert.deepEqual(done,[0]);
- assert.ok(P.take(W,kind,1,all,true));assert.equal(W.stars,6);assert.equal(W.gifts.cap,0);W.stars=4;
- assert.ok(!P.take(W,kind,0,all,true));W.stars=6;assert.ok(!P.take(W,kind,0,all,false));assert.ok(P.take(W,kind,0,all,true));assert.equal(W.stars,1);
+ assert.ok(P.take(W,kind,1,all));assert.equal(W.stars,6);assert.equal(W.gifts.cap,0);W.stars=4;
+ assert.ok(!P.take(W,kind,0,all));W.stars=6;assert.ok(P.take(W,kind,0,all));assert.equal(W.stars,1);
  r=P.finish(M,W,done,0,good,kind,all);assert.ok(r.full);assert.equal(W.stars,7);
  // 9 out of 10 is enough, 8 is not
  assert.ok(P.finish(M,W,done,1,[...good.slice(1),{r:'bad'}],kind,all).up);assert.ok(!P.finish(M,W,done,1,[...good.slice(2),{r:'bad'},{r:'bad'}],kind,all).up)});
