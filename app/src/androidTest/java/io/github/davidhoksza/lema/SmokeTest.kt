@@ -77,6 +77,8 @@ class SmokeTest : Instrumentation() {
         a.click("[data-act=name]")
         a.click("[data-act=skippin]")
         a.click("[data-who=micka]")
+        // choosing stays on the screen, the button leads to the path
+        a.click("#main [data-act=back]")
         a.click("[data-lv=\"0\"]")
         a.until("LEMA.S.scr==='play'")
         a.eval("for(const c of String(LEMA.mode().answer(LEMA.S.q[0])))document.querySelector('[data-k=\"'+c+'\"]').click();document.querySelector('[data-k=go]').click()")
