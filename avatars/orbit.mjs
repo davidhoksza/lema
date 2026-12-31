@@ -44,8 +44,8 @@ things('vl',X.pr,'-14 -108 112 100',['translate(100 338) scale(-1 1)'],['Vlajky'
 things('so',X.so,'-120 -64 240 108',['translate(200 280) scale(1.35)'],['Panely','panely','Modré','Zelené','Červené','Fialové','Zlaté','Duhové'],['Panels','panels','Blue','Green','Red','Purple','Gold','Rainbow'])];
 
 export default {
-id:'orbit',version:2,box:'0 0 400 460',place:{up:92,w:92},figure,kinds,
-serious:{world:'robot',box:'0 0 400 460',face:'56 10 288 220',vars:['rbody','racc'],figure:robot,kinds:{}},
+id:'orbit',version:3,box:'0 0 400 460',mouth:165,place:{up:92,w:92},figure,kinds,
+serious:{world:'robot',box:'0 0 400 460',mouth:165,face:'56 10 288 220',vars:['rbody','racc'],figure:robot,kinds:{}},
 name:{cs:'Orbit',en:'Orbit'},
 forms:{cs:{acc:'Orbita',ins:'Orbitem'}},
 about:{cs:'Robot průzkumník, cesta k raketě',en:'A robot explorer on the way to the rocket'},

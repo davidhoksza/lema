@@ -3,11 +3,13 @@ export const FORMAT=1;
 const LINES=['hello','lock','start','ok','ok2','no','exp','sim','end','up','set','shop','wear'];
 const both=o=>o&&typeof o.cs==='string'&&typeof o.en==='string';
 const BOX=/^-?[\d.]+( -?[\d.]+){3}$/,ROT=/^rotate\([-\d. ]+\)$/,AT=/^[a-z]+\([-\d. ]+\)( [a-z]+\([-\d. ]+\))*$/;
+const mouth=p=>p.mouth===undefined||Number.isFinite(p.mouth);
 const places=a=>a===undefined||Array.isArray(a)&&a.every(x=>AT.test(x)),colours=v=>v&&Object.entries(v).every(([k,c])=>/^[a-z0-9]+$/.test(k)&&/^#[0-9a-f]{3,8}$/i.test(c));
 /* Drawings for the looks ink comic (ink) and anime film (film); a package may have both, one or none. */
 export const STYLES=['ink','film'];
 function checkStyle(s,p){if(!s||typeof s!=='object')return'not an object';
  for(const k of ['box','face'])if(!BOX.test(s[k]||''))return k;
+ if(!mouth(s))return'mouth';
  for(const k of ['figure','land','back','goal'])if(typeof s[k]!=='string'||!s[k])return k;
  if(!p.palettes.every(q=>colours(s.palettes?.[q.id])))return'palettes';
  for(const k of p.kinds){const q=s.kinds?.[k.id];if(!q||!BOX.test(q.box)||(q.rot&&!ROT.test(q.rot))||!places(q.at)||q.items?.length!==k.items.length||!q.items.every(i=>typeof i.svg==='string'&&places(i.at)))return'kinds.'+k.id}
@@ -19,6 +21,7 @@ export function checkPack(p){
  if(!/^[a-z][a-z0-9-]{1,30}$/.test(p.id||''))return'id';
  if(!Number.isInteger(p.version)||p.version<1)return'version';
  if(!BOX.test(p.box||''))return'box';
+ if(!mouth(p))return'mouth';
  if(!Number.isFinite(p.place?.up)||!Number.isFinite(p.place?.w))return'place';
  for(const k of ['name','about','trail'])if(!both(p[k]))return k;
  for(const k of ['figure','goal','deco'])if(typeof p[k]!=='string'||!p[k])return k;

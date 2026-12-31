@@ -208,8 +208,15 @@ function draw(top){if(paused&&S.scr!=='who'&&paused.av!==kid()?.avatar)paused=nu
  // dots above the keypad leave less room for the figure
  if(S.scr==='play'){const p=S.q[S.i];$('app').classList.toggle('helped',p.m==='w'&&(p.d||S.hint))}
  $('main').innerHTML=(S.scr==='home'||S.scr==='play'?SCR[S.scr]():`<div class="card">${SCR[S.scr]()}</div>`)+(S.ask?`<div id="ask" role="alertdialog" aria-modal="true"><div class="card"><p>${S.ask.text}</p><div class="row"><button class="big y" data-act="no">${t('cancel')}</button><button class="big" data-act="yes">${S.ask.yes}</button></div></div></div>`:'');
- $('actor').removeAttribute('style');$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else backdrop();look();
+ $('actor').removeAttribute('style');$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else backdrop();look();bubble();
  if(top)scrollTo(0,0);if(S.scr==='explain')$('pri').focus({preventScroll:true})}
+/* Off the path the bubble stands beside the mouth of the figure and its tail points there, whatever the height of the scene.
+   It must not cover the buttons at the top, and a cut-off figure may have the mouth lower than the bubble can go: then the tail goes as low as it can. */
+function bubble(){const s=$('scene'),b=$('bubble'),a=$('actor');if(!pack()||onPath()||!s.offsetHeight){b.classList.remove('beside');return}
+ const r=s.getBoundingClientRect(),k=s.offsetHeight/r.height,f=a.getBoundingClientRect(),p=art()||pack(),[,y,,h]=p.box.split(' ').map(Number),mouth=(f.top-r.top+f.height*((p.mouth??y+h*.42)-y)/h)*k;
+ const bar=$('ba')?.getBoundingClientRect(),low=look1()==='D'?30:16,H=b.offsetHeight,edge=parseFloat(getComputedStyle(b).borderTopLeftRadius)+11,at=x=>Math.max(edge,Math.min(H-edge,x)),top=Math.min(s.offsetHeight-H-2,Math.max(bar?(bar.bottom-r.top)*k+8:12,Math.min(mouth-at(H*.6),s.offsetHeight-low-H)));
+ b.classList.add('beside');b.style.top=top+'px';b.style.setProperty('--tail',at(mouth-top)+'px')}
+{const o=new ResizeObserver(bubble);o.observe($('scene'));o.observe($('bubble'))}
 // on a tablet the whole app is scaled up to use the height and width
 function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px')}
 window.lemaInsets=(a,b,c,d)=>{[['t',a],['r',b],['b',c],['l',d]].forEach(([k,v])=>document.documentElement.style.setProperty('--i'+k,v+'px'));fit()};

@@ -10,7 +10,7 @@ const put=(f,text)=>{const u=new URL(f,out);if(existsSync(u)&&readFileSync(u,'ut
  if(process.argv.includes('--check')){console.error('Out of date: '+f);stale=1}else{writeFileSync(u,text);console.log('Written: '+f)}};
 /* The drawings of one avatar for the ink comic or the anime film. Ids start with the first letter of the style. */
 const looks=(a,style)=>{const s=a.serious,x=style[0];return styled(style,s.vars,()=>({
- box:s.box,face:s.face,figure:named(x+'f',s.figure),land:named(x+'l',()=>SCENES.land(s.world,x+'l')),back:named(x+'b',()=>SCENES.back(s.world,x+'b')),goal:named(x+'g',()=>SCENES.goal(s.world)),
+ box:s.box,mouth:s.mouth,face:s.face,figure:named(x+'f',s.figure),land:named(x+'l',()=>SCENES.land(s.world,x+'l')),back:named(x+'b',()=>SCENES.back(s.world,x+'b')),goal:named(x+'g',()=>SCENES.goal(s.world)),
  palettes:Object.fromEntries(a.palettes.map(p=>[p.id,SCENES.colours(p.id,style,s.vars,STYLES[style].c)])),
  kinds:Object.fromEntries(a.kinds.map(k=>{const q=s.kinds[k.k]||{},draw=q.draw||k.draw,own=typeof q.at==='function';
   return[k.k,{box:q.b||k.b,rot:q.rot,at:own?undefined:q.at||k.at,items:k.v.map((_,i)=>({svg:named(x+k.k+i,()=>draw(i)),at:own?q.at(i):undefined}))}]}))}))};
