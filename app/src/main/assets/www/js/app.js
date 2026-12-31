@@ -214,7 +214,10 @@ function draw(top){if(paused&&S.scr!=='who'&&paused.av!==kid()?.avatar)paused=nu
    It must not cover the buttons at the top, and a cut-off figure may have the mouth lower than the bubble can go: then the tail goes as low as it can. */
 function bubble(){const s=$('scene'),b=$('bubble'),a=$('actor');if(!pack()||onPath()||!s.offsetHeight){b.classList.remove('beside');return}
  const r=s.getBoundingClientRect(),k=s.offsetHeight/r.height,f=a.getBoundingClientRect(),p=art()||pack(),[,y,,h]=p.box.split(' ').map(Number),mouth=(f.top-r.top+f.height*((p.mouth??y+h*.42)-y)/h)*k;
- const bar=$('ba')?.getBoundingClientRect(),low=look1()==='D'?30:16,H=b.offsetHeight,edge=parseFloat(getComputedStyle(b).borderTopLeftRadius)+11,at=x=>Math.max(edge,Math.min(H-edge,x)),top=Math.min(s.offsetHeight-H-2,Math.max(bar?(bar.bottom-r.top)*k+8:12,Math.min(mouth-at(H*.6),s.offsetHeight-low-H)));
+ const bar=$('ba')?.getBoundingClientRect(),low=look1()==='D'?30:16,room=s.offsetHeight-2-(bar?(bar.bottom-r.top)*k+2:2);
+ // a line that does not fit between the buttons and the edge of the scene gets smaller letters
+ b.style.fontSize='';for(let z=parseFloat(getComputedStyle(b).fontSize);b.offsetHeight>room&&z>11;)b.style.fontSize=--z+'px';
+ const H=b.offsetHeight,edge=parseFloat(getComputedStyle(b).borderTopLeftRadius)+11,at=x=>Math.max(edge,Math.min(H-edge,x)),top=Math.min(s.offsetHeight-H-2,Math.max(bar?(bar.bottom-r.top)*k+8:12,Math.min(mouth-at(H*.6),s.offsetHeight-low-H)));
  b.classList.add('beside');b.style.top=top+'px';b.style.setProperty('--tail',at(mouth-top)+'px')}
 {const o=new ResizeObserver(bubble);o.observe($('scene'));o.observe($('bubble'))}
 // on a tablet the whole app is scaled up to use the height and width
@@ -355,4 +358,4 @@ doc=null;let newer=false;
 for(const x of [now,prev])if(!doc)try{doc=D.readDoc(x);if(now&&!(doc&&x===now))N.quarantine()}catch{newer=true;N.quarantine()}
 doc??=D.newDoc();
 setLang(set().lang);N.ready();await loadPacks();fit();noise();begin();if(newer)say(t('par.newer'));checkUpdate();
-window.LEMA={get S(){return S},get doc(){return doc},get packs(){return packs},mode,save,draw,D};
+window.LEMA={bubble,get S(){return S},get doc(){return doc},get packs(){return packs},mode,save,draw,D};
