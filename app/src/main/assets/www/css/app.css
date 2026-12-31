@@ -253,7 +253,7 @@ body{--rest:#d8342b}
 .opt.many{display:block;padding:4px 0}.many .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));margin-top:4px}
 @media(max-height:700px){.opts button{min-height:52px}.opts{padding-top:10px}}
 .helped .dots{max-height:calc(var(--vh)*.14)}
-@media(max-height:900px){#app.helped{grid-template-rows:minmax(150px,1fr) auto}}@media(max-height:700px){#app.helped{grid-template-rows:minmax(122px,1fr) auto}#app.helped #bubble{font-size:14px;line-height:1.2;padding:5px 12px;min-height:60px}.D #app.helped #bubble{min-height:54px;padding:2px 12px;border-radius:18px}.D #app.helped #actor{height:190px;bottom:-86px}.D.tall #app.helped #actor{height:270px;bottom:-162px}}
+@media(max-height:900px){#app.helped{grid-template-rows:minmax(150px,1fr) auto}}@media(max-height:700px){#app.helped{grid-template-rows:minmax(122px,1fr) auto}#app.helped #bubble{font-size:14px;line-height:1.2;padding:5px 11px;min-height:60px;width:54%}.D #app.helped #bubble{min-height:54px;padding:2px 11px;line-height:1.1;border-radius:18px;width:49%}.D #app.helped #actor{height:190px;bottom:-86px}.D.tall #app.helped #actor{height:270px;bottom:-162px}}
 @media(max-height:700px){#map h1{font-size:23px;top:56px}#map h1 small{font-size:14px}.home #bubble{font-size:13.5px;padding:5px 9px}}
 /* ---- looks T (ink comic) and F (anime film); .R means both. The colours come from the style in the avatar package. ---- */
 body.R{color-scheme:light;--mute:#5d5257;--at:#fff;--line:#140f12;--tens:#1763c6;--ones:#c44a00;--tensb:#dcebff;--onesb:#ffe3cf;--onlawn:var(--onnear);background:var(--back)}
