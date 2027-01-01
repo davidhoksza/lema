@@ -19,7 +19,7 @@ export const removePack=id=>{if(N)return N.removePackage(id);const p=packs();del
 /** Asks for the screen lock; data 'none' = no lock is set. */
 export const deviceLock=()=>N?ask(id=>N.deviceLock(id)):Promise.resolve({ok:false,data:'none'});
 export const version=()=>N?N.version():'dev';
-/** The latest version on GitHub; now = ask even if it has been asked today. */
+/** The latest version on GitHub; without a connection the one found last, with now only a fresh answer. */
 export const latest=now=>N?ask(id=>N.latestVersion(id,!!now)):Promise.resolve({ok:false});
 /** Downloads and installs the latest version; tell gets the percentage, then confirm, cancel, offline or error. */
 export const install=async tell=>{if(!N)return tell('error');if(!N.mayInstall()&&!(await ask(id=>N.allowInstall(id))).ok)return tell('denied');window.lemaUpdate=tell;tell('0');N.update()};

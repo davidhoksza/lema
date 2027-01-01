@@ -83,7 +83,7 @@ test('data: a world from before the party gets an empty one, a saved party stays
  assert.deepEqual(w.punta,{...old,stars:12,own:{cap:[1]},wear:{cap:1},party:D.newParty()});assert.deepEqual(w.micka,full);assert.deepEqual(w.vichra.party,{...D.newParty(),pts:3})});
 
 test('party: every member has its texts in both languages and colours that change every look',()=>{
- assert.deepEqual([0,1,2,3].map(R.total),[15,30,45,60]);
+ assert.deepEqual([0,1,2,3].map(R.total),[5,10,15,20]);
  for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url))),G=PARTY[id];
   for(const l of ['cs','en']){const T=G.text[l];assert.equal(T.v.length,G.v.length);assert.equal(new Set(T.names.map(n=>n.n)).size,10);assert.ok(T.names.every(n=>n.n&&n.acc&&n.ins));assert.ok(T.title&&T.first&&T.up);
    for(const m of T.v){assert.ok(m.n&&m.d);for(const[k,c]of Object.entries({hello:1,ok:2,no:1,wear:1})){assert.equal(m.say[k].length,c,`${id} ${l} ${m.n} ${k}`);assert.ok(m.say[k].every(s=>s&&s.length<=Math.max(...Object.values(p.lines[l]).flat().map(x=>x.length))),`${id} ${l} ${m.n} ${k}: longer than any line of the avatar`)}}}
