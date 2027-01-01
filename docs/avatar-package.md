@@ -9,6 +9,7 @@ A package is one JSON file with the extension `.lema`. Punťa, Micka, Vichra and
 | `name`, `about`, `trail` | name, short description and name of the path, always `{cs, en}` |
 | `forms` | forms of the name for Czech: `acc` (obléct Punťu), `ins` (hraješ s Punťou) |
 | `box`, `place` | view box of the drawing and its offset on the path (`up`, `w`) |
+| `mouth` | optional, y of the mouth in `box`; the tail of the speech bubble points there |
 | `figure`, `goal`, `deco` | SVG of the figure, of the goal of the path (168 × 184) and of the decorations along it |
 | `palettes` | colours; the list is in `avatars/shared.mjs`, the first palette is the default |
 | `kinds` | kinds of items, the first belongs to level 1 and so on; at least five without `mode` |
@@ -29,6 +30,7 @@ An item is drawn into the group `class="a-<kind id>"` in the figure, or in the s
 | Field | Meaning |
 |---|---|
 | `box`, `figure` | view box and SVG of the figure with the same groups for items; about 400 × 460, or 400 × 620 for a tall one |
+| `mouth` | optional, as above |
 | `face` | view box of the head, for the small picture in the settings |
 | `land` | landscape behind the level selection, 390 × 700; its path passes the level buttons (`LAND` in `js/app.js`) |
 | `back` | backdrop of the other screens, 390 × 320 |

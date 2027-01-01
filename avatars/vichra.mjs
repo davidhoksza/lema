@@ -78,8 +78,8 @@ things('kr',X.kr,'-116 -98 232 160',['translate(200 330) scale(1.5)'],['Křídla
 
 const storm={h:'#14606a',h2:'#2f9aa0',tip:'#f58b3c',coat:'#2d2838',coat2:'#1d1926',lin:'#f58b3c',eye:'#ff9d2e',bl:'#7ff0e6',bl2:'#d9fffb'};
 export default {
-id:'vichra',version:3,box:'0 0 400 570',place:{up:104,w:98},figure,kinds,
-serious:{world:'girl',tall:true,box:'0 0 400 620',face:'70 10 230 170',vars:['hair','tip','coat','trim','eye','clip','boot','pant'],figure:girl,kinds:{
+id:'vichra',version:4,box:'0 0 400 570',mouth:230,place:{up:104,w:98},figure,kinds,
+serious:{world:'girl',tall:true,box:'0 0 400 620',mouth:122,face:'70 10 230 170',vars:['hair','tip','coat','trim','eye','clip','boot','pant'],figure:girl,kinds:{
 hb:{b:'150 -8 114 98',draw:R.band},sc:{b:'56 134 210 86',draw:R.scarfGirl},gv:{b:'264 236 60 74',draw:R.gloves},fal:{b:'-20 -20 124 130',at:v=>[R.BIRD[R.VF[v]]?'translate(96 98) scale(.68)':'translate(-46 478) scale(1.22)'],draw:v=>R.pet(R.VF[v])},sw:{b:'220 380 230 90',rot:'rotate(-72 330 410)',draw:R.sword},
 pr:{at:['translate(266 206) rotate(6) scale(1.25)']},kr:{at:['translate(208 236) scale(1.55)']},ct:{at:['translate(118 262) rotate(-6) scale(1.02)']},op:{at:['translate(207 270) scale(.84)']},bt:{at:['translate(176 562) scale(-1.02 1.02)','translate(260 558) scale(1.02)']},am:{at:['translate(208 214) scale(.62)']}}},
 name:{cs:'Vichra',en:'Vichra'},

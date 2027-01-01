@@ -85,8 +85,8 @@ things('um',parasol,'-80 -110 160 200',['translate(232 128) rotate(24) scale(1.0
 things('kr',X.kr,'-116 -98 232 160',['translate(150 214) scale(1.22)'],['Křídla','křídla','Motýlí','Andělská','Netopýří','Dračí','Ohnivá','Duhová'],['Wings','wings','Butterfly','Angel','Bat','Dragon','Fire','Rainbow']));
 
 export default {
-id:'micka',version:3,box:'0 0 300 300',place:{up:72,w:104},figure,kinds,
-serious:{world:'cat',box:'0 0 400 460',face:'96 -14 292 224',vars:[],figure:C.cat,kinds:{
+id:'micka',version:4,box:'0 0 300 300',mouth:140,place:{up:72,w:104},figure,kinds,
+serious:{world:'cat',box:'0 0 400 460',mouth:185,face:'96 -14 292 224',vars:[],figure:C.cat,kinds:{
 bow:{b:'-62 -44 124 80',at:['translate(174 66) rotate(-24) scale(.92)'],draw:C.bow},col:{b:'152 172 168 104',draw:C.collar},sock:{b:'-40 -56 96 98',at:['translate(306 409) scale(.82)','translate(252 407) scale(.98)'],draw:C.sock},fr:{b:'-20 -40 124 148',at:['translate(-24 322) scale(1.18)'],draw:v=>pet(MF[v])},sky:{b:'-90 -90 180 180',draw:C.catSky},
 ku:{at:['translate(192 434) scale(1.3)']},gl:{b:'140 80 190 80',draw:C.lens},to:{at:['translate(362 412) scale(.74)']},kv:{at:['translate(302 82) scale(.62)']},um:{at:['translate(318 176) rotate(20) scale(1.45)']},kr:{at:['translate(196 262) scale(1.4)']}}},
 name:{cs:'Micka',en:'Micka'},
@@ -99,7 +99,7 @@ palettes:[
 {id:'peach',name:{cs:'Broskev',en:'Peach'},vars:{...LIGHT,panel:'#fffaf4',ink:'#33203a',soft:'#ffe9d6',mute:'#73566e',sky1:'#ff9f7a',sky2:'#ffdcc2',hill:'#f4c58a',lawn:'#8cc98f',lawn2:'#5fa56b',flat:'#ffb08a',path:'#fff3d9',btn:'#a8326a',btnd:'#6f1c44'}},
 {id:'mint',name:{cs:'Máta',en:'Mint'},vars:{...LIGHT,panel:'#fbfffd',ink:'#143236',soft:'#dcf3ec',mute:'#476468',sky1:'#4fc0b0',sky2:'#c5efe4',hill:'#9fdcb0',lawn:'#6fc6a0',lawn2:'#43997a',flat:'#7fd3c2',path:'#fdf2cf',btn:'#1f6f8f',btnd:'#0f4860'}},
 {id:'midnight',name:{cs:'Půlnoc',en:'Midnight'},dark:true,vars:{...DARK,panel:'#221a38',ink:'#fdf1ff',soft:'#3a2f5c',mute:'#cfc2e0',sky1:'#1c1440',sky2:'#5b3f8a',hill:'#3a3a78',lawn:'#2b3564',lawn2:'#1c2348',flat:'#3b2a6b',path:'#a493c9',btn:'#ff8fb3',btnd:'#b0506f',at:'#2a1430'}}],
-css:`.av-micka #app.shop #actor,.av-micka #app.end #actor{height:min(calc(100% - 84px),205px);left:2%}.av-micka #app.shop #bubble{bottom:80px}`,
+css:`.av-micka #app.shop #actor,.av-micka #app.end #actor{height:min(calc(100% - 84px),205px);left:2%}`,
 music:{beat:.46,wave:'sine',notes:[330,392,494,0,440,392,330,0,294,349,440,0,392,349,294,0]},
 lines:{
 cs:{
