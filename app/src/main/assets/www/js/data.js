@@ -6,7 +6,10 @@ const settings=()=>({lang:'cs',snd:true,music:false,vol:.7,round:10,updates:true
 export const newDoc=()=>({schema:SCHEMA,device:uid(),settings:settings(),pin:null,current:'',profiles:{}});
 export const newProfile=(name,t=Date.now())=>({name,created:t,updated:t,look:'B',avatar:'',section:'',worlds:{},modes:{},stats:{}});
 /** What an avatar of a child has, shared by all modes. */
-export const newWorld=()=>({stars:0,own:{},wear:{},gifts:{},cape:false,pal:''});
+export const newWorld=()=>({stars:0,own:{},wear:{},gifts:{},cape:false,pal:'',party:newParty()});
+/** The avatar and its friends: pts rounds towards new members, m members {v who, n name, wear}, on who is playing (0 = the avatar itself),
+    tr learnt tricks, turn the last one shown, offer who can be chosen now. */
+export const newParty=()=>({pts:0,m:[],on:0,tr:[],turn:-1,offer:null});
 /** Progress in a mode; done = completed levels by avatar. */
 export const newMode=()=>({hidden:false,start:0,easy:false,facts:{},know:{},acc:{},pace:{},done:{}});
 
@@ -29,7 +32,7 @@ export function readDoc(text){
  for(const[id,p]of Object.entries(d.profiles)){if(!obj(p)){delete d.profiles[id];continue}
   d.profiles[id]=Object.assign(newProfile(''),p);const q=d.profiles[id];q.name=String(q.name);
   for(const k of ['modes','stats','worlds'])if(!obj(q[k]))q[k]={};
-  for(const a in q.worlds)q.worlds[a]=Object.assign(newWorld(),q.worlds[a]);
+  for(const a in q.worlds){const w=q.worlds[a]=Object.assign(newWorld(),q.worlds[a]);w.party=Object.assign(newParty(),obj(w.party)?w.party:{})}
   for(const k in q.modes)q.modes[k]=Object.assign(newMode(),q.modes[k])}
  if(!d.profiles[d.current])d.current=Object.keys(d.profiles)[0]||'';
  return d}

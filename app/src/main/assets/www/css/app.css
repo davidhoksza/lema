@@ -308,3 +308,68 @@ body.R.home{background:var(--near)}
 /* a small phone with the three-button bar: the keypad still fits */
 :where(.tiny) #app.play:not(.helped){grid-template-rows:minmax(154px,1fr) auto}:where(.tiny) .R #app.play:not(.helped){grid-template-rows:minmax(170px,1fr) auto}:where(.tiny) .play .keys button{height:42px}:where(.tiny) .play .keys{gap:5px}
 :where(.mid) .D #app.levels{grid-template-rows:minmax(195px,1fr) auto}:where(.low) .D #app.levels{grid-template-rows:minmax(160px,1fr) auto}
+/* ---- the party: buttons on the path, group picture, members, tricks, celebration ---- */
+.row.duo{margin-top:0}.duo .big{padding:4px 8px;font-size:18px;line-height:1.15}.pty b{display:block;font-weight:700}.pty small{display:block;font-size:13px;font-weight:600}
+.mbar{display:block;height:14px;border-radius:7px;background:#0003;overflow:hidden}.mbar i{display:block;height:100%;border-radius:7px;background:#4fae3a}.pty .mbar{height:7px;margin-top:3px}
+/* meter */
+.meter{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:12px 0;font-size:15px}.meter b{font-size:20px;line-height:1.15;grid-column:1/-1}.meter .mbar{grid-column:1/-1;height:20px;border-radius:10px;background:var(--soft)}.meter .mbar i{border-radius:10px;transition:width .6s}
+.gain{border:3px solid var(--soft);border-radius:18px;padding:10px 14px 12px;margin:12px 0}.gain .meter{margin:6px 0 8px}
+/* group picture */
+.stage{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(120% 60% at 50% 100%,var(--lawn) 98%,#0000 100%),linear-gradient(var(--sky1),var(--sky2) 70%)}
+.sbg{position:absolute;inset:0;width:100%;height:100%}.sgoal{position:absolute;right:5%;bottom:70px;height:104px;opacity:.9}
+.mt{position:absolute;bottom:20px;translate:-50% 0;width:calc(124px*var(--s));z-index:2;text-align:center}.mt svg{display:block;width:100%;height:auto;overflow:visible}
+.high .mt{width:calc(118px*var(--s))}.av-orbit .mt{width:calc(122px*var(--s))}
+.mt.bk{bottom:92px;z-index:1}.mt em{position:absolute;left:50%;top:100%;translate:-50% -3px;font-style:normal;font-size:13px;font-weight:700;line-height:1.3;background:#fff;color:#2a1c14;border-radius:8px;padding:0 7px;white-space:nowrap;border:2px solid #0000}
+.mt.bk em{top:-16px;translate:-50% 0}.mt.sel em{background:#ffd23b;border-color:#2a1c14}.mt.gh svg{filter:brightness(0);opacity:.2}.mt.gh b{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:40px;color:#fff}
+.mt.new svg{animation:join .9s cubic-bezier(.2,1.4,.4,1) both}@keyframes join{from{transform:translateY(-240px) scale(.6)}}
+.pose .mt:not(.gh) svg{animation:pose 1.5s ease-in-out var(--d) infinite}.pose .mt.new svg{animation:join .9s cubic-bezier(.2,1.4,.4,1) both,pose 1.5s ease-in-out 1s infinite}
+@keyframes pose{0%,45%,100%{transform:none}10%{transform:scale(1.05,.93)}25%{transform:translateY(-22px) rotate(-5deg)}}
+.sbub{position:absolute;z-index:3;left:12px;top:12px;max-width:74%;background:#fff;color:#2a1c14;border:3px solid #2a1c14;border-radius:16px;padding:5px 12px;font-size:16px;line-height:1.2}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.stage{--H:272px;height:var(--H)}.av-orbit .stage,.R .stage{--H:292px}.stage.high,.R .stage.high{--H:318px}.stage.many{--H:336px}.av-orbit .stage.many,.R .stage.many{--H:352px}.stage.high.many,.R .stage.high.many{--H:376px}
+.stage .sgoal{right:4%;bottom:calc(var(--H) - 116px);height:104px;z-index:0;opacity:1}.shill{position:absolute;right:-60px;width:260px;bottom:-40px;height:calc(var(--H) - 58px);border-radius:50% 50% 0 0/40% 40% 0 0;background:var(--lawn)}.R .shill{background:var(--near)}
+.stage .sbub{max-width:56%}.wares .txt{min-height:58px!important;justify-content:center;gap:3px}.heads small{display:block;font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo .big{position:relative}.duo [data-go=shop] u{position:absolute;right:-4px;top:-10px}
+.tipp{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:16px;font-size:15px}
+.part{font-size:20px;margin:16px 0 6px}.part small{font-size:15px;font-weight:600;color:var(--mute);margin-left:6px}.none{color:var(--mute);font-size:15px}
+.mt,.mt svg{pointer-events:none}.mt svg *{pointer-events:auto}
+.mates{display:grid;gap:8px;margin-bottom:12px}.mrow{display:flex;align-items:center;gap:12px;text-align:left;background:var(--soft);border:3px solid transparent;border-radius:16px;padding:6px 12px 6px 6px;font-size:14px;line-height:1.25}
+.mrow[aria-pressed=true]{border-color:var(--btn)}.mrow .face,.mrow i{flex:none;width:66px;height:52px;border-radius:10px;background:var(--sky2)}.mrow span{flex:1}.mrow b{display:block;font-size:18px}
+.mrow.shut{background:none;border:3px dashed var(--soft);padding:3px 12px 3px 6px}.mrow i{font-style:normal;font-weight:800;font-size:26px;display:grid;place-items:center;background:var(--soft);height:40px}
+.R .face{background:var(--zsky)}
+/* a new member */
+.cands{display:grid;gap:10px;margin-top:10px}.cands button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--soft);border-radius:20px;padding:10px 14px 10px 8px;font-size:15px;line-height:1.25}
+.cands svg{flex:none;width:112px;height:132px;border-radius:14px;background:var(--sky1)}.R .cands svg{background:var(--zsky)}.cands b{display:block;font-size:22px;line-height:1.1}.cands q{display:block;margin-top:7px;quotes:none;font-weight:700}
+.hero{position:relative;height:250px;border-radius:20px;background:linear-gradient(var(--sky1),var(--sky2) 74%,var(--lawn) 74%);overflow:hidden}.R .hero{background:var(--zsky)}.hero>svg{position:absolute;left:50%;translate:-50% 0;bottom:8px;height:178px;overflow:visible}.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.names button{min-height:50px;border-radius:14px;background:var(--soft);font-size:19px;font-weight:700;border:3px solid transparent}.names [aria-pressed=true]{border-color:var(--btn)}.big:disabled{opacity:.45}
+/* wardrobe and tricks */
+.heads{display:flex;gap:6px;margin:10px 0 4px}.heads button{flex:0 1 72px;border:3px solid transparent;border-radius:14px;background:var(--soft);padding:3px}.heads svg{display:block;width:100%;height:46px}.heads [aria-pressed=true]{border-color:var(--btn)}
+.tabs.two{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:22px;gap:0}
+#app .kinds button{min-height:50px;line-height:1.1;font-size:13.5px}.kinds button span,.kinds button small{display:block}.kinds small{font-size:12px;opacity:.85}.kinds u{font-size:11px;padding:0 5px}
+.wares span{min-height:15px}.wares .mine{background:color-mix(in srgb,#4fae3a 24%,var(--panel))}.wares.get{padding:8px;margin:4px -8px 4px;border-radius:18px;border:3px dashed var(--soft)}.wares.get button{min-height:88px}
+.wares.get button:not(.gift,.fitting,:disabled) svg{opacity:.62}
+.tr svg{height:40px;width:40px;margin-top:4px;color:var(--btn)}.tr.get button:not(:disabled) svg{opacity:1}
+.fit.tfit{grid-template-columns:1fr}
+.T :is(.mrow,.cands button,.names button,.heads button,.stage,.hero,.gain,.tipp,.wares.get,.tabs.two){border-radius:6px}.F :is(.mrow,.cands button,.names button,.heads button,.stage,.hero,.gain,.tipp){border-radius:12px}
+.T .stage,.T .hero{border:4px solid #140f12}.D .stage{border:4px solid #2a1c14;border-radius:6px}
+/* tricks on the stage */
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}#fx:empty{display:none}
+#app #actor.tr-dance{animation:tdance 1.7s ease-in-out;transform-origin:50% 90%}#actor.away{visibility:hidden}
+#solid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}#solid.over{z-index:3}
+@keyframes tdance{0%,100%{transform:none}14%,42%,70%{transform:translate(-5%,-3%) rotate(-9deg)}28%,56%,84%{transform:translate(6%,-3%) rotate(9deg)}}
+.fl{position:absolute;left:26%;bottom:-6%;width:46%;height:130%;transform-origin:50% 100%;rotate:var(--a);background:linear-gradient(to top,var(--c),#0000);clip-path:polygon(50% 100%,0 0,100% 0);opacity:0;animation:flight 1.7s ease-in-out both}@keyframes flight{15%,80%{opacity:.5}30%{transform:rotate(-18deg)}60%{transform:rotate(18deg)}}
+.fs{position:absolute;top:-34px;animation:fstar 1.5s linear both}@keyframes fstar{to{transform:translateY(420px) rotate(220deg)}}.conf .fs{animation-duration:2.2s;animation-iteration-count:2}
+@media(prefers-reduced-motion:reduce){.fs{display:none}}
+#scene[data-trick=team] #bubble,#scene[data-trick=own-micka] #bubble{visibility:hidden}
+:where(.low) body:not(.R) #app.home #map p{width:max-content;max-width:148px}:where(.low) body:not(.R) #app.home #map p:first-of-type{translate:0 -50%;left:31%!important;top:91%!important}:where(.low) body:not(.R) #app.home #map h1{max-width:60%}
+#show{position:fixed;inset:0;z-index:50;overflow:hidden;background:linear-gradient(#0b1038,#2a2768 62%,#5a3f86);cursor:pointer;animation:shin .3s both}#show[hidden]{display:none}@keyframes shin{from{opacity:0}}body.showing{overflow:hidden}
+#show>*{position:absolute}#show .fire{inset:0;width:100%;height:100%}
+#show .far,#show .nearby{border-radius:50%;background:var(--lawn)}#show .far{width:130vmax;height:130vmax;left:calc(78% - 65vmax);top:54%;filter:brightness(.5) saturate(.8)}#show .nearby{width:260vmax;height:260vmax;left:calc(50% - 130vmax);top:74%;filter:brightness(.72)}.R #show .far,.R #show .nearby{background:var(--near)}
+#show .goal2{right:6%;bottom:45.5%;height:min(15%,150px);filter:brightness(.88)}
+#show #solid{z-index:2}#show .say{z-index:3;left:0;right:0;top:calc(max(4%,16px) + var(--it,0px));text-align:center;color:#fff;text-shadow:0 2px 10px #0b1038,0 0 3px #0b1038}#show h2{margin:0;font-size:clamp(30px,8.5vmin,58px);line-height:1.1;color:#fff}#show p{margin:6px 0 0;font-size:clamp(18px,4.8vmin,30px);color:#fff}#show p svg{width:1.2em;height:1.2em;vertical-align:-.25em;margin-left:.4em}
+#show .big{zoom:var(--z,1);z-index:3;left:50%;translate:-50% 0;bottom:calc((max(2%,14px) + var(--ib,0px))/var(--z,1));width:auto;min-width:200px;margin:0}
+#show .flat{z-index:2;left:2%;right:2%;bottom:13%;height:26%;display:flex;justify-content:center}#show .flat svg{flex:1;min-width:0;max-width:200px;height:100%;animation:tdance 1.7s ease-in-out infinite}
+@media(min-aspect-ratio:1/1){#show .goal2{right:calc(22% - 70px)}}
+/* yellow is only for what waits for the child */
+#top #ba,.R #top #ba{background:#fff}.T #top #ba{background:#fff6e0}.F #top #ba{border-color:#fff}
+.big.w{background:#fff;color:#2a1c14;box-shadow:0 5px 0 #b9aea4}.T .big.w{background:#fff6e0;box-shadow:-3px 4px 0 #140f12}.F .big.w{box-shadow:none}
