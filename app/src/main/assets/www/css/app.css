@@ -12,12 +12,12 @@
 @font-face{font-family:Nunito;font-weight:400 900;src:url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:Nunito;font-weight:400 900;src:url(../fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2212}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}body{min-height:100%;display:flex;flex-direction:column}
 body{margin:0;background:var(--panel);color:var(--ink);font:600 17px/1.35 "Baloo 2",sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--tens);outline-offset:2px}
-#app{min-height:100%;max-width:500px;margin:auto;display:grid;grid-template-rows:minmax(225px,1fr) auto}
+#app{flex:1 0 auto;width:100%;max-width:500px;margin:0 auto;display:grid;grid-template-rows:minmax(225px,1fr) auto}
 #scene{position:relative;overflow:hidden}
 #bg{position:absolute;inset:0;width:100%;height:100%}
 #map{display:none}
@@ -94,15 +94,15 @@ u{text-decoration:none;display:inline-block;background:var(--btn);color:var(--at
 .D .play #box{background:#fff;color:#2a1c14;border-color:#2a1c14;transform:rotate(-3deg)}
 .D .keys{margin-top:10px}.D .keys button,.D .big{border:3px solid #2a1c14;border-radius:9px}
 .goal{width:30px;height:32px;flex:none;margin:-8px 0 -4px}
-@media(max-height:700px){#app{grid-template-rows:minmax(178px,1fr) auto}.B #actor{height:180px;bottom:-60px}.D #actor{height:62%}.B .play .keys button,.keys button{height:46px}.B .play .keys{padding-top:10px}.keys{gap:7px}.B .task{margin:10px 0 4px}#panel{padding-bottom:10px}}
+:where(.low) #app{grid-template-rows:minmax(178px,1fr) auto}:where(.low) .B #actor{height:180px;bottom:-60px}:where(.low) .D #actor{height:62%}:where(.low) .B .play .keys button,:where(.low) .keys button{height:46px}:where(.low) .B .play .keys{padding-top:10px}:where(.low) .keys{gap:7px}:where(.low) .B .task{margin:10px 0 4px}:where(.low) #panel{padding-bottom:10px}
 /* comic: level selection in panels */
 .D #panel h1{font-size:28px;margin:4px 2px 8px}
 .strips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 4px;margin-bottom:14px}
-.strips button{--c:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);--f:#fff;position:relative;isolation:isolate;min-height:114px;padding:12px 24px 10px 15px;color:#2a1c14;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;line-height:1.15;font-size:15px}
+.strips button{--c:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);--f:#fff;position:relative;isolation:isolate;min-height:clamp(84px,calc((var(--vh,900px) - 512px)/3),114px);padding:12px 24px 10px 15px;color:#2a1c14;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;line-height:1.15;font-size:15px}
 .strips button:nth-child(4n+2),.strips button:nth-child(4n+3){--c:polygon(14px 0,100% 0,100% 100%,0 100%);padding:12px 14px 10px 24px;margin-left:-10px}
 .strips button:nth-child(3){--c:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);padding:12px 24px 10px 15px;margin-left:0}
 .strips button:nth-child(4){--c:polygon(0 0,100% 0,100% 100%,14px 100%);padding:12px 14px 10px 24px;margin-left:-10px}
-.strips.n5 button:nth-child(5){--c:polygon(0 0,100% 0,100% 100%,0 100%);grid-column:span 2;min-height:92px;padding:12px 16px}
+.strips.n5 button:nth-child(5){--c:polygon(0 0,100% 0,100% 100%,0 100%);grid-column:span 2;min-height:80px;padding:12px 16px}
 .strips.n6 .goal{top:auto;bottom:30px;right:14px;width:34px;height:36px}
 .strips button::before,.strips button::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--c);background:#2a1c14}
 .strips button::after{inset:5px;background:radial-gradient(circle,#fff6 2.600px,#fff0 3.200px) 0 0/14px 14px,var(--f)}
@@ -128,7 +128,7 @@ h1 small{display:block;font-size:17px;font-weight:700;line-height:1.3}
 #map button.lock{background:#cfc8c0;color:#5a4d44}#map button svg{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;padding:4px;background:#fff;border:3px solid #2a1c14;border-radius:50%}#map button.lock:hover{scale:1}
 .home #panel{padding:12px 16px 20px}.home .row{margin-top:0}.home .mute{color:var(--onlawn)}
 .lnk{display:block;min-height:44px;margin:0 auto;text-decoration:underline}.home .row+.lnk{margin-top:12px}
-.who .card>[data-act=back]{position:sticky;bottom:calc(10px + var(--ib,0px))}
+.who .card>[data-act=back]{position:sticky;bottom:calc(10px + var(--ib,0px)/var(--z,1))}
 .mod .opt:not(.many){flex-wrap:wrap}.mod .opt>span{flex:1 0 auto}
 .pickers.who svg{height:170px;padding-top:8px;background:var(--sky1)}
 .pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}.pickers.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -140,7 +140,6 @@ h1 small{display:block;font-size:17px;font-weight:700;line-height:1.3}
 .explain .cap{margin:0 0 8px;min-height:50px}.explain .tabs{gap:5px;margin:6px -6px}.explain .tabs button{padding:0 9px;font-size:14px}
 .enter #actor{animation:enter .7s cubic-bezier(.2,1.3,.4,1) both}.enter #bubble{animation:pop .3s .55s both}
 @keyframes enter{from{transform:translateX(-420px)}}
-.home #app{max-width:min(500px,calc((var(--vh,900px) - 96px)*.59))}
 /* dressing up: always the whole figure, so that every item is visible */
 #app.shop{grid-template-rows:minmax(300px,1fr) auto}#app.end{grid-template-rows:minmax(250px,1fr) auto}
 #app.shop #actor,#app.end #actor{height:min(calc(100% - 72px),320px);bottom:10px;left:4%}
@@ -181,7 +180,7 @@ body{padding:var(--it,0) var(--ir,0) var(--ib,0) var(--il,0);-webkit-user-select
 input{user-select:text;-webkit-user-select:text;font:inherit;color:var(--ink);background:var(--soft);border:3px solid var(--mute);border-radius:14px;min-height:52px;padding:4px 14px;width:100%}
 input:focus-visible{outline:4px solid var(--tens);outline-offset:1px}
 #app{zoom:var(--z,1)}
-.home #app{max-width:min(500px,calc((var(--vh,900px) - 96px)*.59))}
+.home #app{max-width:clamp(280px,calc((var(--vh,900px) - var(--tabs,0px) - 96px - var(--go,0px))*var(--shape,.59)),500px)}
 #app.plain{grid-template-rows:0 1fr}.plain #scene{display:none}.plain #panel{grid-row:2}
 .D .plain .card{margin-top:4px}
 .bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bar h1{font-size:28px}
@@ -198,7 +197,7 @@ input:focus-visible{outline:4px solid var(--tens);outline-offset:1px}
 .vol{width:100%;min-height:44px;padding:0;border:0;background:none;accent-color:var(--btn)}
 .pips{display:flex;justify-content:center;gap:16px;margin:18px 0}.pips i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}.pips .on{background:var(--ink)}
 .msg{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:12px}
-#ask{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:center;padding:20px}#ask .card{width:100%;max-width:420px;background:var(--panel);border-radius:24px;padding:20px}
+#ask{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:center;overflow:auto;padding:calc(20px + var(--it,0px)) 20px calc(20px + var(--ib,0px))}#ask .card{width:100%;max-width:420px;background:var(--panel);border-radius:24px;padding:20px}
 .trio{display:flex;justify-content:center;gap:6px;height:150px;margin-bottom:8px;padding-top:8px;border-radius:20px;background:var(--sky1)}.trio svg{height:100%;width:31%}
 .pickers button[data-who] svg .acc{display:none}
 #app .pickers.who.c3 svg{height:130px}.pickers.who .mute{display:block;font-size:13px;line-height:1.2}.pickers.who b{font-size:20px}
@@ -219,8 +218,7 @@ label.opt>span{flex:none}
 #mods button{flex:0 1 160px;min-height:46px;border-radius:14px;background:var(--soft);font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}
 #mods [aria-pressed=true]{background:var(--btn);color:var(--at)}
 .D #mods button{border:3px solid #2a1c14;border-radius:7px}
-.tabbed #app{min-height:calc(100% - 62px)}
-.tabbed.home #app{max-width:min(500px,calc((var(--vh,900px) - 158px)*.59))}
+.tabbed.home{--tabs:62px}
 /* ---- multiplying: dots, options, the second box ---- */
 body{--rest:#d8342b}
 .dots{display:block;width:100%;max-width:380px;height:auto;margin:2px auto 0}
@@ -240,7 +238,7 @@ body{--rest:#d8342b}
 #box2.ok{border-color:#3d9a2c;background:#c9f2b8;color:#17501a}#box2.no{animation:shake .4s}.D .play #box2{background:#fff;color:#2a1c14;border-color:#2a1c14}
 /* the comic question and the answer below it are always on yellow */
 .D .play .dots{--ink:#2a1c14;--tens:#1763c6;--ones:#c44a00;--rest:#96201a}.D .play .after{background:#ffd23b;color:#2a1c14}
-.fit{position:sticky;bottom:8px;z-index:2;display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:18px;background:var(--panel);border:3px solid var(--btn);box-shadow:0 3px 14px #0004;line-height:1.2}
+.fit{position:sticky;bottom:calc(8px + var(--ib,0px)/var(--z,1));z-index:2;display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:18px;background:var(--panel);border:3px solid var(--btn);box-shadow:0 3px 14px #0004;line-height:1.2}
 .fit>svg{width:70px;height:96px;grid-row:1/3}.fit b{display:block;font-size:18px}.fit .big{margin:0;min-height:46px}.fit .big:disabled{opacity:.45}
 .fit.paid{grid-template-columns:auto 1fr;background:#ffd23b;color:#2a1c14;border-color:#2a1c14;animation:pop .35s both}.fit.paid>svg{grid-row:auto;width:44px;height:44px}.fit.paid b,.fit.paid span{font-size:19px}
 .fit .big{padding:0 8px;font-size:18px;white-space:nowrap}.wares button{scroll-margin:70px 0 170px}
@@ -251,16 +249,16 @@ body{--rest:#d8342b}
 #app .kinds button{padding:0 4px}
 .mod{padding:8px 0 2px}.kid .mod+.mod{border-top:2px dashed var(--soft)}
 .opt.many{display:block;padding:4px 0}.many .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));margin-top:4px}
-@media(max-height:700px){.opts button{min-height:52px}.opts{padding-top:10px}}
+:where(.low) .opts button{min-height:52px}:where(.low) .opts{padding-top:10px}
 .helped .dots{max-height:calc(var(--vh)*.14)}
-@media(max-height:900px){#app.helped{grid-template-rows:minmax(150px,1fr) auto}}@media(max-height:700px){#app.helped{grid-template-rows:minmax(122px,1fr) auto}#app.helped #bubble{font-size:14px;line-height:1.2;padding:5px 11px;min-height:60px;width:54%}.D #app.helped #bubble{min-height:54px;padding:2px 11px;line-height:1.1;border-radius:18px;width:49%}.D #app.helped #actor{height:190px;bottom:-86px}.D.tall #app.helped #actor{height:270px;bottom:-162px}}
-@media(max-height:700px){#map h1{font-size:23px;top:56px}#map h1 small{font-size:14px}.home #bubble{font-size:13.5px;padding:5px 9px}}
+:where(.mid) #app.helped{grid-template-rows:minmax(150px,1fr) auto}:where(.low) #app.helped{grid-template-rows:minmax(122px,1fr) auto}:where(.low) #app.helped #bubble{font-size:14px;line-height:1.2;padding:5px 11px;min-height:60px;width:54%}:where(.low) .D #app.helped #bubble{min-height:54px;padding:2px 11px;line-height:1.1;border-radius:18px;width:49%}:where(.low) .D #app.helped #actor{height:190px;bottom:-86px}:where(.low) .D.tall #app.helped #actor{height:270px;bottom:-162px}
+:where(.low) #map h1{font-size:23px;top:56px}:where(.low) #map h1 small{font-size:14px}:where(.low) .home #bubble{font-size:13.5px;padding:5px 9px}
 /* ---- looks T (ink comic) and F (anime film); .R means both. The colours come from the style in the avatar package. ---- */
 body.R{color-scheme:light;--mute:#5d5257;--at:#fff;--line:#140f12;--tens:#1763c6;--ones:#c44a00;--tensb:#dcebff;--onesb:#ffe3cf;--onlawn:var(--onnear);background:var(--back)}
 body.T{--panel:#fff6e0;--ink:#140f12;--soft:#f3e4bd;font-family:Barlow,sans-serif}body.F{--panel:#fff;--ink:#1f1c2c;--soft:#eef1f8;font-family:Nunito,sans-serif}
 body.R.home{background:var(--near)}
 .R #bg{display:none}.R #map{display:block;position:absolute;inset:0;overflow:hidden;container-type:inline-size}.R.home #map>svg{overflow:hidden}
-.R.home #scene{aspect-ratio:390/700}
+.R.home #scene{aspect-ratio:390/700}.R.home{--shape:.557}.home #app:has([data-act=continue]){--go:68px}
 .R #map h1{font-size:8.2cqw;top:60px;color:#fff;line-height:1.05}.R #map h1 small{font-size:4.3cqw}
 .T #map h1{font:400 10cqw/1.05 Bangers,sans-serif;letter-spacing:.02em;color:#fff6e0;-webkit-text-stroke:8px #140f12;paint-order:stroke fill}
 .T #map h1 small{display:table;margin-top:4px;padding:1px 10px;font:700 4.1cqw/1.4 Barlow,sans-serif;letter-spacing:0;color:#140f12;background:#f9d871;border:3px solid #140f12;-webkit-text-stroke:0}
@@ -303,7 +301,10 @@ body.R.home{background:var(--near)}
 .R .m-think.fig .hd{transform:rotate(-7deg)}.R .m-happy.fig .all{animation:jump2 .5s 2}
 .R #map .a-sky{animation:sway 4s ease-in-out infinite alternate}
 @keyframes wag2{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}@keyframes jaw{from{transform:translateY(-9px)}}@keyframes jump2{50%{transform:translateY(-14px)}}
-@media(max-height:700px){.R.home #map:has(~#bubble.end) h1 small{display:none}.R #map h1{top:52px;font-size:7.6cqw}.T #map h1{font-size:9cqw}.R.home #bubble.up{padding:3px 8px;font-size:12.5px;line-height:1.15;margin-bottom:11px}.R #app:is(.play,.who,.look){grid-template-rows:minmax(182px,1fr) auto}.R #app:is(.play,.who,.look) #actor{height:270px;bottom:-98px;left:-50px}.R.tall #app:is(.play,.who,.look) #actor{height:480px;bottom:-334px;left:-52px}.R .play .keys button{height:45px}.R .play .keys{padding-top:10px}.R .task{margin:8px 0 2px}}
+:where(.low) .R.home #map:has(~#bubble.end) h1 small{display:none}:where(.low) .R #map h1{top:52px;font-size:7.6cqw}:where(.low) .T #map h1{font-size:9cqw}:where(.low) .R.home #bubble.up{padding:3px 8px;font-size:12.5px;line-height:1.15;margin-bottom:11px}:where(.low) .R #app:is(.play,.who,.look){grid-template-rows:minmax(182px,1fr) auto}:where(.low) .R #app:is(.play,.who,.look) #actor{height:270px;bottom:-98px;left:-50px}:where(.low) .R.tall #app:is(.play,.who,.look) #actor{height:480px;bottom:-334px;left:-52px}:where(.low) .R .play .keys button{height:45px}:where(.low) .R .play .keys{padding-top:10px}:where(.low) .R .task{margin:8px 0 2px}
 /* dots above the keypad: a lower picture */
-@media(max-height:900px){.R #app.play.helped{grid-template-rows:minmax(150px,1fr) auto}.R #app.play.helped #actor{height:270px;bottom:-116px;left:-50px}.R.tall #app.play.helped #actor{height:480px;bottom:-352px;left:-52px}}
-@media(max-height:700px){.R #app.play.helped{grid-template-rows:minmax(122px,1fr) auto}.R #app.play.helped #actor{height:220px;bottom:-98px}.R.tall #app.play.helped #actor{height:400px;bottom:-300px}.R #app.play.helped #bubble{width:54%}.R #app.play.helped .fr{display:none}}
+:where(.mid) .R #app.play.helped{grid-template-rows:minmax(150px,1fr) auto}:where(.mid) .R #app.play.helped #actor{height:270px;bottom:-116px;left:-50px}:where(.mid) .R.tall #app.play.helped #actor{height:480px;bottom:-352px;left:-52px}
+:where(.low) .R #app.play.helped{grid-template-rows:minmax(122px,1fr) auto}:where(.low) .R #app.play.helped #actor{height:220px;bottom:-98px}:where(.low) .R.tall #app.play.helped #actor{height:400px;bottom:-300px}:where(.low) .R #app.play.helped #bubble{width:54%}:where(.low) .R #app.play.helped .fr{display:none}
+/* a small phone with the three-button bar: the keypad still fits */
+:where(.tiny) #app.play:not(.helped){grid-template-rows:minmax(154px,1fr) auto}:where(.tiny) .R #app.play:not(.helped){grid-template-rows:minmax(170px,1fr) auto}:where(.tiny) .play .keys button{height:42px}:where(.tiny) .play .keys{gap:5px}
+:where(.mid) .D #app.levels{grid-template-rows:minmax(195px,1fr) auto}:where(.low) .D #app.levels{grid-template-rows:minmax(160px,1fr) auto}

@@ -221,7 +221,9 @@ function bubble(){const s=$('scene'),b=$('bubble'),a=$('actor');if(!pack()||onPa
  b.classList.add('beside');b.style.top=top+'px';b.style.setProperty('--tail',at(mouth-top)+'px')}
 {const o=new ResizeObserver(bubble);o.observe($('scene'));o.observe($('bubble'))}
 // on a tablet the whole app is scaled up to use the height and width
-function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px')}
+function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px');
+ // smaller parts when there is little height left between the system bars
+ const c=document.documentElement.classList;c.toggle('tiny',h<=600);c.toggle('low',h<=740);c.toggle('mid',h<=900)}
 window.lemaInsets=(a,b,c,d)=>{[['t',a],['r',b],['b',c],['l',d]].forEach(([k,v])=>document.documentElement.style.setProperty('--i'+k,v+'px'));fit()};
 addEventListener('resize',fit);
 
