@@ -7,6 +7,8 @@ import N100 from './n100.js';
 import {t,tn,pick2,setLang,lang} from './i18n.js';
 import {parsePack,mergePacks} from './packs.js';
 import {SND,sound} from './sound.js';
+import {PARTY,NEED,TRICK,total,paint,tricks,effect} from './party.js';
+import {fireworks} from './show.js';
 
 /* A new mode is a new entry here. docs/new-mode.md describes the interface of a mode. */
 const MODES={S50,N100};
@@ -19,7 +21,7 @@ const BACK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><
 
 /* ---- state ---- */
 let doc,packs=[],update='',adult=false,paused=null,nextT,talkT,last='',shown='',enterT,upd='';
-const S0={scr:'home',m:'',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,grp:'',hint:false,bad:[],prev:null,msg:'',ask:null,fit:null,paid:0};
+const S0={scr:'home',m:'',lv:0,q:[],i:0,typed:'',tries:0,fb:'',wrong:'',tab:0,step:0,demo:false,mood:'',say:'',res:null,kind:0,grp:'',hint:false,bad:[],prev:null,msg:'',ask:null,fit:null,paid:0,trick:'',tries0:null,tpaid:0,cand:-1,name:-1,step:0,fresh:false};
 let S={...S0};
 const kid=()=>doc.profiles[doc.current],set=()=>doc.settings;
 /* The level selection shows one section of a mode at a time: adding, multiplying, dividing. A round keeps its mode in S.m. */
@@ -32,6 +34,29 @@ const enabled=()=>{const on=packs.filter(p=>!set().off.includes(p.id));return on
 const pack=()=>enabled().find(p=>p.id===kid()?.avatar)||enabled()[0];
 /* every avatar has its own completed levels, stars, items and colours; stars and items are shared by all modes */
 const W=()=>kid().worlds[pack().id]??=D.newWorld(),done=m=>M(m).done[pack().id]??=[];
+/* ---- party: member 0 is the original avatar and keeps its clothes in W().wear, the others have their own; things for the sky are shared ---- */
+const SKIN={T:1,F:2};
+/* an avatar from a file has no members to choose from, so it stays alone */
+const P=()=>W().party,G=()=>Object.hasOwn(PARTY,pack().id)&&PARTY[pack().id],team=()=>G().text[lang],who0=()=>kid()?.avatar&&G()?P().on:0;
+const nature=j=>{const v=P().m[j-1].v;return{...G().v[v],...team().v[v]}},nameOf=j=>j?team().names[P().m[j-1].n].n:pick2(pack().name),caseOf=(j,k)=>j?esc(team().names[P().m[j-1].n][k]):form(pack(),k);
+const mates=()=>G()?[0,...P().m.map((_,i)=>i+1)]:[0],isSky=k=>pack().kinds.find(x=>x.id===k)?.layer==='sky';
+const wearOf=(k,j=who0())=>j&&!isSky(k)?P().m[j-1].wear:W().wear;
+const worn=j=>{const o={};for(const k of pack().kinds){const i=wearOf(k.id,j)[k.id];if(i!==undefined)o[k.id]=i}return o};
+/** Who in the party has the item on, or -1. */
+const holder=(k,i)=>isSky(k)?(W().wear[k]===i?who0():-1):mates().findIndex(j=>wearOf(k,j)[k]===i);
+/** An item can be worn by one member only, so putting it on takes it off the others. */
+const putOn=(k,i)=>{for(const j of mates())if(wearOf(k,j)[k]===i)delete wearOf(k,j)[k];wearOf(k)[k]=i};
+const full=()=>!G()||P().m.length>=NEED.length,due=()=>!full()&&P().pts>=total(P().m.length);
+const ahead=()=>{const n=P().m.length,need=NEED[n],got=Math.max(0,Math.min(need,P().pts-total(n-1)));return{need,got,left:need-got,pc:Math.round(got/need*100)}};
+const skinned=(p,x,v,a=art(p)||p)=>figure(p,x,v<0?a:{...a,figure:paint(a.figure,p.id,v,art(p)?SKIN[look1()]:0)});
+const mate=(j,x)=>skinned(pack(),x,j?P().m[j-1].v:-1);
+/* lines about the original avatar itself or its cape */
+const OWN_LINES={cs:/jsem|bych|plášť|zbroj|Kočka/,en:/\b(I am|I'm|I was|I would|I'd|cape|cloak|armou?r|cat)\b/i};
+/* every member speaks by its nature; of the shared lines it uses only those that fit anybody */
+const linesOf=k=>{const all=pack().lines[lang][k],j=who0();if(!j)return all;const own=nature(j).say[k]||[];if(k==='up')return[team().up];
+ const rest=k==='hello'||k==='wear'?[]:all.filter(s=>!OWN_LINES[lang].test(s));return[...own,...own,...rest].length?[...own,...own,...rest]:all};
+/** All members wear the same kind of item: returns the kind. */
+const matched=()=>G()&&P().m.length?pack().kinds.find(k=>k.layer!=='sky'&&mates().every(j=>wearOf(k.id,j)[k.id]!==undefined)):undefined;
 const form=(p,k)=>esc(p.forms?.[lang]?.[k]??pick2(p.name));
 const palette=()=>pack().palettes.find(p=>p.id===(kid()&&W().pal))||pack().palettes[0];
 const levels=()=>mode().levels.length,front=()=>X.frontier(done(),M().start,levels()),open=i=>X.isOpen(done(),M().start,levels(),i);
@@ -40,7 +65,7 @@ const homeOf=k=>Object.keys(MODES).find(m=>kinds(m).includes(k)),lvOf=k=>kinds(h
 const itemOpen=k=>i=>Object.keys(MODES).some(m=>{const l=kinds(m),j=l.indexOf(k);return j>=0&&X.itemOpen(l,j,kid().modes[m]?.done[pack().id]||[],i)}),avail=k=>itemOpen(k)(0);
 let saveBad=false;
 const save=()=>{if(kid())kid().updated=Date.now();saveBad=!N.persist(JSON.stringify(doc))};
-const hello=()=>pack().lines[lang].hello[0];
+const hello=()=>linesOf('hello')[0];
 const go=(scr,o={})=>{clearTimeout(nextT);S={...S0,scr,say:S.say,...o};draw(1)};
 const home=()=>go('home',{say:hello()});
 
@@ -51,7 +76,7 @@ const resume=()=>{if(S.scr!=='play')return;if(S.fb==='ok')nextT=setTimeout(next,
 document.addEventListener('visibilitychange',()=>{tick(!document.hidden&&S.scr==='play'&&!S.fb&&!S.tries);noise()});
 
 const noise=()=>sound(set(),pack().music);
-const talk=(k,mood)=>{let s;const T=pack().lines[lang][k];do s=pick(T);while(s===last&&T.length>1);last=s;S.say=s;S.mood=mood||'';look();$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');$('actor').classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>$('actor').classList.remove('talk'),s.length*45)};
+const talk=(k,mood)=>{let s;const T=linesOf(k);do s=pick(T);while(s===last&&T.some(x=>x!==last));last=s;S.say=s;S.mood=mood||'';look();clear();$('bubble').classList.remove('pop');void $('bubble').offsetWidth;$('bubble').classList.add('pop');$('actor').classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>$('actor').classList.remove('talk'),s.length*45)};
 
 /* ---- looks: B calm card, D comic, T ink comic, F anime film. T and F have drawings of their own in the package. ---- */
 const STYLE={T:'ink',F:'film'};
@@ -66,7 +91,7 @@ const PATHS={5:{trail:'M80 600C200 600 305 590 295 520S85 500 95 430S305 410 295
 const goalIcon=()=>`<svg class="goal" viewBox="-4 -4 176 192" aria-hidden="true">${(art()||pack()).goal}</svg>`;
 const onPath=()=>S.scr==='home'&&look1()!=='D';
 const lvName=i=>t(`${mid()}.${i}`),state=i=>done().includes(i)?'done':i===front()?'now':open(i)?'open':'locked',CLS={done:'ok',now:'now',open:'',locked:'lock'};
-const title=()=>`<h1>${esc(pick2(pack().trail))}<small>${t('home.playing',{ins:form(pack(),'ins')})}</small></h1>`;
+const title=()=>`<h1>${esc(pick2(pack().trail))}<small>${t('home.playing',{ins:caseOf(who0(),'ins')})}</small></h1>`;
 /* where the figure stands in the section that is shown */
 const here=()=>{const s=sec();return Math.max(0,Math.min(front()-s.from,s.n-1))};
 /* Looks T and F, in a landscape of 390 × 700. LAND: level buttons and their size, names [alignment, x, y],
@@ -96,17 +121,22 @@ const onHome=()=>S.scr==='home';
 /* an item is tried on first (S.fit) and taken with a button, as a gift or for stars; what no completed level has opened yet stays a secret */
 const PRICE=5,giftOf=(k,i)=>itemOpen(k)(i)&&W().gifts[k.id]>0,fitted=()=>S.fit&&{k:pack().kinds.find(k=>k.id===S.fit.k),i:S.fit.i};
 const icon=(k,i)=>{const a=art(),d=a?a.kinds[k.id]:k;return`<svg viewBox="${d.box}" aria-hidden="true"${a?'':' stroke="#2a1c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'}><g${d.rot?` transform="${d.rot}"`:''}>${d.items[i].svg}</g></svg>`};
-const wares=k=>{const w=W(),own=w.own[k.id]||[],is=itemOpen(k);return`<div class="wares">${k.items.map((it,i)=>{const has=own.includes(i),fit=S.fit?.k===k.id&&S.fit.i===i,no=!has&&!is(i),gift=!has&&giftOf(k,i),rare=i>=k.rare;
-return`<button data-buy="${k.id}:${i}" class="${gift?'gift':''} ${rare?'rare':''} ${fit?'fitting':''}" aria-pressed="${fit||!S.fit&&w.wear[k.id]===i}" ${no?'disabled':''}>${no?`<i aria-hidden="true">?</i><b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}${fit?t('shop.fit'):has?t(w.wear[k.id]===i?'shop.on':'shop.use'):no?t(rare?'shop.rareLv':'lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):t(gift?'shop.pick':'shop.buy')}</button>`}).join('')}</div>${counter()}`};
+const ware=(k,it,i)=>{const w=W(),is=itemOpen(k),has=(w.own[k.id]||[]).includes(i),fit=S.fit?.k===k.id&&S.fit.i===i,no=!has&&!is(i),gift=!has&&giftOf(k,i),rare=i>=k.rare,poor=!has&&!no&&!gift&&w.stars<PRICE&&!fit,by=has?holder(k.id,i):-1;
+return`<button data-buy="${k.id}:${i}" class="${has?'mine':''} ${gift?'gift':''} ${rare?'rare':''} ${fit?'fitting':''} ${no||poor?'txt':''}" aria-pressed="${fit||!S.fit&&by===who0()}" ${no||poor?'disabled':''}>${poor?`<b>${esc(pick2(it.name))}</b>`:no?`<b>${t(rare?'shop.rare':'shop.secret')}</b>`:`${icon(k,i)}<b>${esc(pick2(it.name))}</b>`}<span>${fit?t('shop.fit'):has?by===who0()?t('shop.on'):by>=0?t('shop.has',{x:esc(nameOf(by))}):t('shop.use'):no?t(rare?'shop.rareLv':'lv',{n:lvOf(k)+1+(rare?kinds(homeOf(k)).length:0)}):t(gift?'shop.pick':'shop.buy')}</span></button>`};
+const hush=(on,price)=>on&&W().stars<price?`<p class="none">${t('shop.hush',{n:price})} ${tn('pay.need',price-W().stars)}</p>`:'';
+const ownN=k=>(W().own[k.id]||[]).length;
+const wares=k=>{const own=W().own[k.id]||[],cell=f=>k.items.map((it,i)=>f(i)?ware(k,it,i):'').join('');
+return`<h2 class="part">${t('shop.mine')} <small>${t('shop.of',{a:own.length,b:k.items.length})}</small></h2>${own.length?`<div class="wares">${cell(i=>own.includes(i))}</div>`:`<p class="none">${t('shop.none')}</p>`}
+${own.length<k.items.length?`<h2 class="part get">${t('shop.more')}</h2>${hush(itemOpen(k)(0)&&!W().gifts[k.id],PRICE)}<div class="wares get">${cell(i=>!own.includes(i))}</div>`:`<p class="none">${t('shop.all')}</p>`}${counter()}`};
 /* the bar under the items: the figure trying an item on with its price, or what has just been paid */
 const counter=()=>{const f=fitted(),n=W().stars;if(!f)return S.paid?`<div class="fit paid" role="status">${STAR}<div><b>${t('pay.done',{n:S.paid})}</b><span>${tn('pay.left',n)}</span></div></div>`:'';
  const p=pack(),gift=giftOf(f.k,f.i),few=!gift&&n<PRICE;
- return`<div class="fit"><svg id="fitting" viewBox="${(art()||p).box}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'b')}</svg><div role="status"><b>${esc(pick2(f.k.items[f.i].name))}</b><span>${gift?t('pay.gift'):few?tn('pay.need',PRICE-n):`${tn('pay.have',n)} ${tn('pay.after',n-PRICE)}`}</span></div><button class="big" data-act="take" ${few?'disabled':''}>${t(gift?'pay.take':'pay.buy')}</button></div>`};
+ return`<div class="fit"><svg id="fitting" viewBox="${(art()||p).box}" class="fig fig-${p.id}" aria-hidden="true">${mate(who0(),'b')}</svg><div role="status"><b>${esc(pick2(f.k.items[f.i].name))}</b><span>${gift?t('pay.gift'):few?tn('pay.need',PRICE-n):`${tn('pay.have',n)} ${tn('pay.after',n-PRICE)}`}</span></div><button class="big" data-act="take" ${few?'disabled':''}>${t(gift?'pay.take':'pay.buy')}</button></div>`};
 /* items are grouped by the mode they come from; those of a hidden mode stay visible once the child has some */
 const groups=()=>Object.keys(MODES).filter(m=>{const l=pack().kinds.filter(k=>homeOf(k)===m);return l.length&&(!hidden(m)||l.some(k=>W().own[k.id]?.length||W().gifts[k.id]))});
 const badge=n=>n?` <u>${n}</u>`:'';
 const closet=()=>{const gs=groups(),grp=gs.includes(S.grp)?S.grp:gs.includes(sec().mode)?sec().mode:gs[0],l=kinds(grp),k=l[S.kind]||l[0],gift=W().gifts[k.id],n=lvOf(k)+1;
-return`${gs.length>1?`<div class="tabs from" role="group" aria-label="${t('shop.groups')}">${gs.map(m=>`<button data-grp="${m}" aria-pressed="${m===grp}">${t('shop.'+m)}${badge(kinds(m).some(x=>W().gifts[x.id])&&t('home.gift'))}</button>`).join('')}</div>`:''}<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${l.map((x,j)=>`<button data-kind="${j}" aria-pressed="${x===k}" class="${avail(x)?'':'shut'}">${esc(pick2(x.name))}${badge(W().gifts[x.id])}</button>`).join('')}</div><p class="mute">${gift?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n,m:t('shop.in'+homeOf(k))})}${k.rare===undefined?'':' '+t('shop.rareHow',{n:n+l.length})}</p>${wares(k)}`};
+return`${gs.length>1?`<div class="tabs from" role="group" aria-label="${t('shop.groups')}">${gs.map(m=>`<button data-grp="${m}" aria-pressed="${m===grp}">${t('shop.'+m)}${badge(kinds(m).some(x=>W().gifts[x.id])&&t('home.gift'))}</button>`).join('')}</div>`:''}<div class="tabs kinds" role="group" aria-label="${t('shop.kinds')}">${l.map((x,j)=>`<button data-kind="${j}" aria-pressed="${x===k}" class="${avail(x)?'':'shut'}"><span>${esc(pick2(x.name))}</span><small>${ownN(x)}/${x.items.length}${badge(W().gifts[x.id])}</small></button>`).join('')}</div><p class="mute">${gift?t('shop.gift',{x:esc(pick2(k.pick))}):t(avail(k)?'shop.how':'shop.unlock',{n,m:t('shop.in'+homeOf(k))})}${k.rare===undefined?'':' '+t('shop.rareHow',{n:n+l.length})}</p>${wares(k)}`};
 
 /* ---- screen parts ---- */
 const bar=(h,to='menu')=>`<div class="bar"><button data-go="${to}" aria-label="${t('back')}">${BACK}</button><h1>${h}</h1></div>`;
@@ -137,7 +167,62 @@ ${Object.entries(r.modes).map(([id,types])=>{const m=MODES[id];if(!m)return'';co
 return`<div class="sec"><h2>${t('mode.'+id)}</h2><table><tr><th>${t('st.level')}</th>${m.cols.map(c=>`<th>${t(c)}</th>`).join('')}<th>${t('st.ok')}</th></tr>${Object.entries(rows).map(([lv,o])=>`<tr><td>${+lv+1}. ${t(id+'.'+lv)}</td>${o.c.map(x=>`<td>${x}</td>`).join('')}<td>${pc(o.ok,o.n)}</td></tr>`).join('')}</table></div>`}).join('')}
 ${hard.length?`<div class="sec"><h2>${t('st.hard')}</h2><div class="hard">${hard.map(h=>`<span>${h.text}<small>${tn('st.wrong',h.w)}</small></span>`).join('')}</div></div>`:''}`}
 
-const PLAIN=['hi','kids','menu','stats','pin','parents'];
+/* ---- party screens ---- */
+const num=n=>lang==='cs'?String(n).replace('.',','):n,rounds=n=>n===.5?t('rounds.half'):n%1?t('rounds.part',{n:num(n)}):tn('rounds',n);
+const meter=()=>{if(full())return`<div class="meter"><b>${t('party.full')}</b><span>${t('party.fullNote')}</span></div>`;
+ if(due())return`<div class="meter"><b>${t('party.due')}</b><div class="mbar"><i style="width:100%"></i></div></div>`;
+ const a=ahead();return`<div class="meter"><b>${t('party.left',{x:rounds(a.left)})}</b><div class="mbar" role="img" aria-label="${a.pc} %"><i style="width:${a.pc}%"></i></div><span>${t('party.got',{a:num(a.got),b:a.need})}</span><span>${a.pc} %</span></div>`};
+const face=(j,x)=>{const p=pack(),a=art(),box=a?a.face:{punta:'20 22 260 170',micka:'40 20 220 170',vichra:'60 60 270 230',orbit:'70 20 260 220'}[p.id];return`<svg viewBox="${box}" class="fig face" aria-hidden="true">${mate(j,x)}</svg>`};
+/* places in the group picture: [x in %, size, 1 = back row] */
+const SPOTS=[[[50,1,0]],[[30,1,0],[68,1,0]],[[50,1,0],[18,.92,0],[82,.92,0]],[[50,1,0],[18,.92,0],[82,.92,0],[33,.8,1]],[[50,1,0],[18,.92,0],[82,.92,0],[33,.8,1],[67,.8,1]]];
+const stage=()=>{const p=pack(),a=art(),ms=mates(),ghost=!full(),n=ms.length+(ghost?1:0),pos=SPOTS[n-1],same=matched();
+ const fig=(j,i)=>{const[x,k,b]=pos[i],g=j>=ms.length,sz=g||!j?k:k*nature(j).k;return`<${g?'div':'button'} class="mt ${b?'bk':''} ${g?'gh':''} ${!g&&j===who0()?'sel':''} ${S.fresh&&j===ms.length-1?'new':''}" style="left:${x}%;--s:${sz}" ${g?'aria-hidden="true"':`data-mate="${j}" aria-label="${esc(nameOf(j))}"`}><svg viewBox="${(a||p).box}" data-fig="${g?'':j}" class="fig fig-${p.id} ${!j&&W().cape?'w-cape':''} ${S.fresh||same?'m-happy':''}" style="--d:${i*.16}s">${g?figure(p,'gg'):mate(j,'g'+j)}</svg>${g?'<b>?</b>':`<em>${esc(nameOf(j))}</em>`}</${g?'div':'button'}>`};
+ return`<div class="stage ${p.tall?'high':''} ${same||S.fresh?'pose':''} ${n>3?'many':''}">${a?`<svg class="sbg" viewBox="0 0 390 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${a.back}</svg>`:''}<i class="shill"></i><svg class="sgoal" viewBox="0 0 168 184" aria-hidden="true">${(a||p).goal}</svg>${[...ms,...ghost?[ms.length]:[]].map((j,i)=>fig(j,i)).join('')}<p class="sbub">${esc(S.say)}</p>${S.fresh||same?`<div class="conf">${effect('stars')}</div>`:''}</div>`};
+const rows=()=>mates().map(j=>{const on=j===who0();return`<button class="mrow" data-mate="${j}" aria-pressed="${on}">${face(j,'r'+j)}<span><b>${esc(nameOf(j))}</b>${j?`${nature(j).n}. ${nature(j).d}`:team().first}</span>${on?`<u>${t('party.plays')}</u>`:''}</button>`}).join('')+NEED.slice(P().m.length).map((n,i)=>`<div class="mrow shut"><i>?</i><span><b>${t('party.nth',{n:P().m.length+i+2})}</b>${i?t('party.then',{n}):due()?t('party.waits'):t('party.after',{n})}</span></div>`).join('');
+const partyScr=()=>{const same=matched(),n=P().m.length;return`${bar(esc(team().title),'home')}${stage()}${due()?`${meter()}<button class="big" data-go="join">${t('party.pick')}</button>`:meter()}
+<div class="row"><button class="big y" data-go="shop">${t('shop.clothes')}</button><button class="big y" data-go="tricks">${t('shop.tricks')}</button></div>
+${n?`<p class="tipp">${same?`<b>${t('party.same')}</b> ${t('party.sameNote',{x:esc(pick2(same.pick))})}`:t('party.sameTip',{x:esc(pick2(pack().kinds[2].pick))})}</p>`:''}
+<h2 class="part">${t('party.who')}</h2><div class="mates">${rows()}</div><p class="mute">${t('party.rule')}</p>`};
+/* choosing a new member: one of three, then a name */
+const offer=()=>{const p=P();if(!p.offer){const free=G().v.map((_,i)=>i).filter(i=>!p.m.some(m=>m.v===i));p.offer=free.sort(()=>Math.random()-.5).slice(0,3);save()}return p.offer};
+const joinScr=()=>{const p=pack(),vs=team().v,c=S.cand;
+ if(c<0)return`${bar(t('join.who'),'party')}<p class="mute">${t('join.note')}</p><div class="cands">${offer().map(v=>`<button data-cand="${v}"><svg viewBox="${(art()||p).box}" class="fig fig-${p.id}" aria-hidden="true">${skinned(p,'c'+v,v)}</svg><span><b>${vs[v].n}</b>${vs[v].d}<q>${t('join.says',{x:vs[v].say.hello[0]})}</q></span></button>`).join('')}</div>`;
+ const used=P().m.map(m=>m.n),free=team().names.map((_,i)=>i).filter(i=>!used.includes(i)).slice(0,6);
+ return`${bar(t('join.name'),'join')}<div class="hero"><svg viewBox="${(art()||p).box}" class="fig fig-${p.id} m-happy" aria-hidden="true">${skinned(p,'h',c)}</svg><p class="sbub">${vs[c].say.hello[0]}</p></div><div class="names">${free.map(i=>`<button data-name="${i}" aria-pressed="${S.name===i}">${team().names[i].n}</button>`).join('')}</div><button class="big" data-act="join" ${S.name<0?'disabled':''}>${t(S.name<0?'join.pick':'join.hi',{x:S.name<0?'':team().names[S.name].acc})}</button>`};
+/* tricks are bought once and the whole party can do them */
+const hasTrick=id=>P().tr.includes(id),trickList=()=>tricks(pack().id);
+const switcher=()=>!G()?'':`${P().m.length?`<div class="heads" role="group" aria-label="${t('shop.whom')}">${mates().map(j=>`<button data-mate="${j}" aria-pressed="${j===who0()}" aria-label="${esc(nameOf(j))}">${face(j,'s'+j)}<small>${esc(nameOf(j))}</small></button>`).join('')}</div>`:''}<div class="tabs two">${[['shop',t('shop.clothes')],['tricks',t('shop.tricks')]].map(([k,n])=>`<button data-go="${k}" aria-pressed="${S.scr===k}">${n}</button>`).join('')}</div>`;
+const trickScr=()=>{const l=trickList(),lone=x=>x.team&&!P().m.length,n=W().stars,poor=x=>!hasTrick(x.id)&&!lone(x)&&n<TRICK,f=l.find(x=>x.id===S.tries0),cell=x=>`<button data-trick="${x.id}" class="${hasTrick(x.id)?'mine':''} ${lone(x)||poor(x)?'txt':''}" aria-pressed="${S.tries0===x.id}" ${lone(x)||poor(x)?'disabled':''}>${lone(x)||poor(x)?'':x.i}<b>${t('trick.'+x.id)}</b><span>${hasTrick(x.id)?t('trick.known'):lone(x)?t('trick.two'):t('trick.price',{n:TRICK})}</span></button>`,own=l.filter(x=>hasTrick(x.id)),rest=l.filter(x=>!hasTrick(x.id));
+ return`<h1>${t('home.kit')}</h1>${switcher()}<p class="mute">${t('trick.note')}</p><h2 class="part">${t('shop.mine')} <small>${t('shop.of',{a:own.length,b:l.length})}</small></h2>${own.length?`<div class="wares tr">${own.map(cell).join('')}</div>`:`<p class="none">${t('shop.none')}</p>`}${rest.length?`<h2 class="part get">${t('shop.more')}</h2>${n<TRICK?`<p class="none">${t('trick.hush',{n:TRICK})} ${tn('pay.need',TRICK-n)}</p>`:''}<div class="wares tr get">${rest.map(cell).join('')}</div>`:''}
+${f&&!hasTrick(f.id)?`<div class="fit tfit"><div role="status"><b>${t('trick.'+f.id)}</b><span>${n<TRICK?tn('pay.need',TRICK-n):`${tn('pay.have',n)} ${tn('pay.after',n-TRICK)}`}</span></div><button class="big" data-act="trick" ${n<TRICK?'disabled':''}>${t('trick.learn',{n:TRICK})}</button></div>`:S.tpaid?`<div class="fit paid" role="status">${STAR}<div><b>${t('pay.done',{n:S.tpaid})}</b><span>${tn('pay.left',n)}</span></div></div>`:''}
+<div style="margin-top:14px"><button class="big" data-go="home">${t('shop.back')}</button></div>`};
+/* Tricks are played by solid figures, loaded and built ahead so that they start at once. Without WebGL the drawing only dances. */
+let solid,trickN=0,trickEnd,trickT;
+const loadSolid=()=>solid??=import('./trick3d.js').catch(e=>(console.warn(e),null));
+const spec=j=>{const p=pack(),v=j?P().m[j-1].v:-1,wear=worn(j),css=getComputedStyle(document.documentElement);return{id:p.id,key:JSON.stringify([p.id,v,wear,palette().id,!j&&W().cape]),svg:v<0?p.figure:paint(p.figure,p.id,v,0),vars:k=>css.getPropertyValue('--'+k).trim()||'#888888',wear:p.kinds.filter(k=>k.layer!=='sky'&&wear[k.id]!==undefined).map(k=>{const g=k.items[wear[k.id]].svg;return[k.id,k.at?k.at.map(a=>`<g transform="${a}">${g}</g>`).join(''):g]}),cape:!j&&W().cape}};
+const crew=id=>id==='team'?[who0(),...mates().filter(j=>j!==who0())]:[who0()];
+const ready3d=()=>{if(calm||!kid()?.avatar||!G())return;loadSolid().then(async m=>{if(m&&/play|tricks/.test(S.scr))for(const[i,j]of crew(S.scr==='play'||P().tr.includes('team')?'team':'').entries()){await new Promise(r=>setTimeout(r,i?400:60));if(!/play|tricks/.test(S.scr))return;await m.prepare(spec(j)).catch(()=>0)}})};
+async function trick(id){endTrick();if(calm)return;const n=++trickN,a=$('actor'),x=$('fx');S.trick=id;const m=await loadSolid();if(n!==trickN)return;
+ const flat=()=>{a.classList.add('tr-dance');trickT=setTimeout(endTrick,1700)};if(!m)return flat();
+ const s=$('scene'),r=s.getBoundingClientRect(),q=s.offsetHeight/r.height,f=a.getBoundingClientRect(),[bx,by,bw,bh]=(art()||pack()).box.split(' ').map(Number),g={punta:[150,284],micka:[150,284],orbit:[200,440],vichra:[200,552]}[pack().id],full=S.scr==='tricks',k=f.height*q/bh,at={w:s.offsetWidth,h:s.offsetHeight,full:full&&!art()};
+ if(art()){const k2=k*(pack().tall?620/570:pack().id==='orbit'?1:460/300)*.94;Object.assign(at,{k:full?k2:k2*.9,x:(f.left-r.left)*q+f.width*q*.5,y:s.offsetHeight-(f.bottom-r.top)*q+14})}
+ else Object.assign(at,{k,x:(f.left-r.left)*q+(g[0]-bx)*k,y:s.offsetHeight-((f.top-r.top)*q+(g[1]-by)*k)});
+ try{const end=await m.play($('solid'),id,crew(id).map(spec),at,()=>{if(n===trickN)endTrick()});if(n!==trickN)return end();trickEnd=end;a.classList.add('away');$('solid').classList.toggle('over',/team|five|own-micka/.test(id));s.dataset.trick=id;x.innerHTML=effect(id)}catch(e){console.warn(e);solid=Promise.resolve(null);flat()}}
+const endTrick=()=>{trickN++;delete $('scene').dataset.trick;clearTimeout(trickT);S.trick='';$('fx').innerHTML='';$('actor').classList.remove('tr-dance','away');const e=trickEnd;trickEnd=null;e?.()};
+/* ---- celebration of a finished level: the whole party under fireworks; a tap ends it ---- */
+let showEnd,showN=0;
+async function celebrate(title,sub){showEnd?.();if(calm)return;const n=++showN,box=$('show'),p=art()||pack(),timers=[],later=(f,ms)=>timers.push(setTimeout(f,ms)),c=$('solid'),home=c.nextSibling,many=mates().length>1;let boom=0,fire,end;
+ endTrick();box.innerHTML=`<canvas class="fire"></canvas><i class="far"></i><svg class="goal2" viewBox="0 0 168 184">${p.goal}</svg><i class="nearby"></i><div class="say"><h2>${title}</h2><p>${many?t('show.all'):t('show.one',{x:esc(nameOf(0))})} ${STAR}<b>+${sub}</b></p></div><button class="big">${t('show.next')}</button>`;box.setAttribute('aria-label',t('show.label'));box.hidden=false;document.body.classList.add('showing');
+ const close=showEnd=()=>{if(n!==showN)return;showN++;showEnd=null;timers.forEach(clearTimeout);fire?.stop();end?.();home.before(c);box.hidden=true;box.innerHTML='';document.body.classList.remove('showing')};
+ box.querySelector('button').focus({preventScroll:true});box.onclick=e=>{e.stopPropagation();close()};
+ fire=fireworks(box.querySelector('.fire'),()=>{const t=performance.now();if(t-boom>260){boom=t;SND.boom()}});later(()=>fire.finale(),5300);later(close,10500);
+ const js=[...mates()].sort((a,b)=>(b===who0())-(a===who0()));
+ const m=G()&&await loadSolid();if(n!==showN)return;
+ try{if(!m)throw 0;box.querySelector('.nearby').after(c);const e=await m.party(c,js.map(spec),{w:box.clientWidth,h:box.clientHeight,foot:box.getBoundingClientRect().bottom-box.querySelector('.big').getBoundingClientRect().top+10},P().tr);if(n!==showN)return e();end=e}
+ catch(e){if(e)console.warn(e);if(n!==showN)return;box.querySelector('.nearby').insertAdjacentHTML('afterend',`<div class="flat">${js.map((j,i)=>`<svg viewBox="${p.box}" class="fig fig-${pack().id} m-happy" style="animation-delay:${i*.15}s">${mate(j,'w'+j)}</svg>`).join('')}</div>`)}}
+/** After the first correct answer of a round and then after every third one. */
+const showOff=()=>{const l=P().tr.filter(id=>id!=='team'||P().m.length);if(!l.length||S.demo||!G())return;if((S.good=(S.good||0)+1)%3===1)trick(l[P().turn=(P().turn+1)%l.length])};
+const PLAIN=['party','join','hi','kids','menu','stats','pin','parents'];
 const SCR={
 hi:()=>S.step===0?`<div class="trio" aria-hidden="true">${enabled().slice(0,4).map(p=>`<svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}">${figure(p,'h')}</svg>`).join('')}</div><h1>${t('hi.title')}</h1><p>${t('hi.text')}</p>${msg()}<div class="opt sec"><span>${t('hi.lang')}</span>${langs()}</div><div class="sec"><label for="name"><h2>${t('hi.name')}</h2></label><input id="name" maxlength="20" autocomplete="off" value="${esc(S.name||'')}"><p class="mute">${t('hi.nameHint')}</p></div><button class="big" data-act="name">${t('next')}</button>${doc.current?`<button class="lnk" data-act="skippin">${t('cancel')}</button>`:`<button class="lnk" data-act="restore0">${t('hi.restore')}</button>`}`
  :`<h1>${t(S.step===1?'hi.pin':'hi.pinAgain')}</h1><p class="mute">${S.msg||t('hi.pinText')}</p>${pips()}${keypad()}<button class="lnk" data-act="skippin">${t(adult?'cancel':'hi.skip')}</button>`,
@@ -145,7 +230,8 @@ pin:()=>`${bar(t('menu.parents'))}<p>${S.msg||t('pin.enter')}</p>${pips()}${keyp
 kids:()=>`${Object.keys(doc.profiles).length>1&&!S.prev?`<h1 style="margin-bottom:14px">${t('kids.title')}</h1>`:bar(t('kids.title'))}<div class="list">${Object.entries(doc.profiles).map(([id,p])=>`<button class="big ${id===doc.current?'':'y'}" data-kid="${id}">${esc(p.name)}</button>`).join('')}</div>`,
 menu:()=>`${bar(t('menu.title'),'home')}<div class="list">${[['stats'],['look'],['kids'],['parents']].map(([k])=>`<button class="big y" data-go="${k}">${t('menu.'+k)}${k==='parents'&&update?` <u>${t('menu.update')}</u>`:''}</button>`).join('')}</div>`,
 stats,
-home:()=>`${look1()==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<button class="big y" data-go="shop">${t('home.dress',{acc:form(pack(),'acc')})}${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>`,
+home:()=>`${look1()==='D'?strips():''}${paused?`<button class="big" data-act="continue" style="margin-bottom:14px">${t('home.resume')}</button>`:''}<div class="row duo"><button class="big ${Object.values(W().gifts).some(Boolean)?'y':'w'} pty" data-go="shop"><b>${t('home.kit')}</b><small>${t(G()?'home.kitNote':'shop.clothes')}</small>${Object.values(W().gifts).some(Boolean)?` <u>${t('home.gift')}</u>`:''}</button>${G()?`<button class="big ${due()?'y':'w'} pty" data-go="party"><b>${t('home.party')}</b>${due()?`<u>${t('home.new')}</u>`:full()?`<small>${t('home.all')}</small>`:`<small>${t('home.next',{x:rounds(ahead().left)})}</small><span class="mbar"><i style="width:${ahead().pc}%"></i></span>`}</button>`:''}</div>`,
+party:partyScr,join:joinScr,tricks:trickScr,
 who:()=>`<h1>${t('who.title')}</h1><p class="mute">${t('who.note')}${paused?' '+t('who.ends'):''}</p><div class="pickers who ${enabled().length%3?'':'c3'}">${enabled().map(p=>`<button data-who="${p.id}" aria-pressed="${p.id===kid().avatar}"><svg viewBox="${(art(p)||p).box}" style="${own(p)}" class="fig fig-${p.id}" aria-hidden="true">${figure(p,'w')}</svg><b>${esc(pick2(p.name))}</b><span class="mute">${esc(pick2(p.about))}</span></button>`).join('')}</div>${kid().avatar?`<button class="big" data-act="back">${S.prev&&S.was===kid().avatar?t('back'):t('who.play',{ins:form(pack(),'ins')})}</button>`:''}`,
 look:()=>{const q='<text x="50" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="',k=(c,y)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i%3*25}" y="${y+(i>2?14:0)}" width="22" height="11" rx="4" fill="${c}"/>`).join(''),L=look1();
 return`<h1>${t('look.title')}</h1><h2 style="margin-top:12px">${t('look.style')}</h2><div class="pickers">
@@ -155,7 +241,7 @@ ${['T','F'].filter(l=>pack().styles?.[STYLE[l]]).map(l=>`<button data-look="${l}
 <h2>${t('look.colors')}</h2><div class="pickers c3">${pack().palettes.map(p=>`<button data-pal="${p.id}" aria-pressed="${palette()===p}"><svg viewBox="0 0 60 30" aria-hidden="true">${(art()?['zsky','near','btn']:['flat','lawn','btn']).map((x,j)=>`<path d="M${j*20} 0h20v30h-20z" fill="${(art()?art().palettes[p.id]:p.vars)[x]}"/>`).join('')}</svg>${esc(pick2(p.name))}</button>`).join('')}</div>
 <h2>${t('look.sound')}</h2><div class="sound"><div class="opt"><span>${t('look.answers')}</span>${onoff('snd',set().snd,t('look.answers'))}</div><div class="opt"><span>${t('look.music')}</span>${onoff('music',set().music,t('look.music'))}</div><label class="opt"><span>${t('look.vol')}</span><input class="vol" id="vol" type="range" min="0.1" max="1" step="0.1" value="${set().vol}"></label></div>
 <button class="big" data-act="back" style="margin-top:10px">${t('done')}</button>`},
-shop:()=>`<h1>${t('home.dress',{acc:form(pack(),'acc')})}</h1>${closet()}<div style="margin-top:14px"><button class="big" data-go="home">${t('shop.back')}</button></div>`,
+shop:()=>`<h1>${t('home.kit')}</h1>${switcher()}${closet()}<div style="margin-top:14px"><button class="big" data-go="home">${t('shop.back')}</button></div>`,
 play:()=>{const p=S.q[S.i];return`<div class="card"><div class="head"><span>${t('lv.title',{n:S.lv+1,t:lvName(S.lv)})}</span><button data-act="quit">${t('play.quit')}</button></div>
 <div class="prog" role="img" aria-label="${t('play.pos',{i:S.i+1,n:S.q.length})}">${S.q.map((q,i)=>`<i class="${i===S.i&&!q.r?'now':q.r||''}"></i>`).join('')}${goalIcon()}</div>
 <div class="task ${mode().rest?.(p)?'two':''}">${mode().cells(p).map(v=>cell(v,p)).join('')}</div>
@@ -165,6 +251,7 @@ explain:()=>{const p=S.q[S.i],ws=mode().ways(p),w=ws[S.tab],end=S.step>=w.cap.le
 ${end?`<div class="row" style="margin:0"><button class="big y" data-step="0">${t('exp.again')}</button><button class="big" id="pri" data-act="next">${t(S.demo?'back':'exp.next')}</button></div>`:`<button class="big" id="pri" data-step="${S.step+1}">${t('exp.step')}</button>`}`},
 end:()=>{const r=S.res,hard=S.q.filter(p=>p.r==='bad'),k=kindOf(S.lv),more=r.up&&S.lv<levels()-1;return`<h1>${r.up?t('end.up',{n:S.lv+1}):t('end.done')}</h1>
 <div class="score">${STAR}<div><strong>${tn('end.stars',r.st)}</strong>${t('end.for',{n:r.st-r.bonus})}${r.bonus?t('end.bonus',{n:r.bonus}):''}</div></div>
+${G()?`<div class="gain"><p><b>${t('end.party',{x:rounds(r.pts)})}</b>${r.pts<1?' '+t('end.half'):''}</p>${meter()}${due()?`<button class="big" data-go="join">${t('party.pick')}</button>`:''}</div>`:''}
 <p>${t('end.first',{a:r.ok,b:S.q.length})} ${r.up?'':t('end.need')}</p>${hard.length?`<p class="mute">${t('end.return')} ${hard.map(p=>`<span style="white-space:nowrap">${mode().text(p)}</span>`).join(', ')}</p>`:''}
 ${r.up?`<h2 style="margin-top:14px">${W().gifts[k.id]?t('end.gift',{x:esc(pick2(k.pick))}):t(r.full?'end.full':'end.taken')}</h2>${W().gifts[k.id]||r.full?'':`<p class="mute">${t('end.buy')}</p>`}${wares(k)}`:`<p style="margin-top:12px">${t('end.later',{x:esc(pick2(k.pick))})}</p>`}
 <div class="row"><button class="big y" data-go="home">${t('end.levels')}</button><button class="big" data-lv="${more?S.lv+1:S.lv}">${t(more?'end.nextLv':'end.more')}</button></div>`},
@@ -189,27 +276,37 @@ const figure=(p,x,a=art(p)||p)=>a.figure.replace(/(id="|url\(#|href="#)(\w+)/g,`
 const thumb=l=>{const p=pack(),a=p.styles[STYLE[l]],c=a.palettes[palette().id],T=l==='T',line=w=>T?`stroke="#140f12" stroke-width="${w}"`:'',id=s=>s.replace(/(id="|url\(#)(\w+)/g,`$1t$2`);
  return`<svg viewBox="0 0 150 150" style="${vars(c)}" aria-hidden="true"><svg viewBox="0 0 390 320" width="150" height="104" preserveAspectRatio="xMidYMax slice">${id(a.back)}</svg><svg viewBox="${a.face}" y="6" width="150" height="98">${figure(p,'t',a)}</svg><path d="M0 100H150V150H0z" fill="${c.back}"/><rect x="10" y="84" width="130" height="38" rx="${T?3:9}" fill="${T?'#fff6e0':'#fff'}" ${line(4)}/><text x="75" y="112" text-anchor="middle" font-size="25" font-weight="800" fill="#17131a">17 + 25</text>${[0,1,2].map(i=>`<rect x="${10+i*45}" y="129" width="40" height="14" rx="${T?2:5}" fill="${i<2?'#fff6e0':c.btn}" ${line(2.5)}/>`).join('')}</svg>`};
 // the drawing in a place for an item is what the figure has while it wears nothing there
-const dress=()=>{const w=kid()?W():D.newWorld(),wear=S.fit?{...w.wear,[S.fit.k]:S.fit.i}:w.wear,a=art(),sky=a?$('map').querySelector('.a-sky'):$('sky');$('sky').innerHTML='';for(const k of pack().kinds){const d=a?a.kinds[k.id]:k,it=d.items[wear[k.id]],h=it?.svg||'',pos=it?.at||d.at,at=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h;if(k.layer==='sky'){if(sky&&(a||h))sky.innerHTML=at}
- else for(const f of [$('actor'),$('fitting')]){const e=f?.querySelector('.a-'+k.id),id=k.id+(wear[k.id]??'');if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h);
+function dressFig(f,wear){const a=art();for(const k of pack().kinds){if(k.layer==='sky')continue;const d=a?a.kinds[k.id]:k,it=d.items[wear[k.id]],h=it?.svg||'',pos=it?.at||d.at,at=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h,e=f.querySelector('.a-'+k.id),id=k.id+(wear[k.id]??'');
+ if(e&&e.dataset.v!==id){e.plain??=e.innerHTML;e.dataset.v=id;e.innerHTML=at||e.plain;e.classList.toggle('on',!!h);
   // an item with a place of its own, such as a bird on the shoulder
-  e.classList.toggle('own',!!it?.at)}}}};
+  e.classList.toggle('own',!!it?.at)}}}
+const dressAll=root=>root.querySelectorAll('[data-fig]:not([data-fig=""])').forEach(f=>dressFig(f,worn(+f.dataset.fig)));
+const dress=()=>{const now=kid()&&kid().avatar?worn(who0()):{},wear=S.fit?{...now,[S.fit.k]:S.fit.i}:now,a=art(),sky=a?$('map').querySelector('.a-sky'):$('sky');$('sky').innerHTML='';
+ for(const k of pack().kinds)if(k.layer==='sky'&&sky){const d=a?a.kinds[k.id]:k,it=d.items[wear[k.id]],h=it?.svg||'',pos=it?.at||d.at;if(a||h)sky.innerHTML=h&&pos?pos.map(x=>`<g transform="${x}">${h}</g>`).join(''):h}
+ for(const f of [$('actor'),$('fitting')])if(f)dressFig(f,wear);if(kid()?.avatar)dressAll($('main'))};
 const dark=c=>{const n=parseInt(c.length<5?c.slice(1,4).replace(/./g,'$&$&'):c.slice(1,7),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<140};
-function look(){const p=pack(),v=palette().vars,root=document.documentElement,L=look1(),a=art(),key=p.id+(a?L:'');root.lang=lang;
- if(shown!==key){shown=key;$('actor').setAttribute('viewBox',(a||p).box);$('actor').innerHTML=figure(p,'m');$('actor').setAttribute('aria-label',pick2(p.name))}
+function look(){const p=pack(),v=palette().vars,root=document.documentElement,L=look1(),a=art(),on=kid()?.avatar?who0():0,key=p.id+(a?L:'')+on+(on?P().m[on-1].v:'');root.lang=lang;
+ if(shown!==key){shown=key;$('actor').setAttribute('viewBox',(a||p).box);$('actor').innerHTML=on?mate(on,'m'):figure(p,'m');$('actor').setAttribute('aria-label',on?nameOf(on):pick2(p.name))}
  for(const o of [v,a?.palettes[palette().id]])for(const k in o)root.style.setProperty('--'+k,o[k]);root.style.colorScheme=palette().dark&&!a?'dark':'light';
  const nav=kid()?tabs():'';$('mods').innerHTML=nav;$('mods').setAttribute('aria-label',t('sec.label'));document.body.className=(a?'R ':'')+L+(p.tall?' tall':'')+' av-'+p.id+(onPath()?' home':'')+(nav?' tabbed':'');$('bubble').textContent=S.say;
- $('actor').setAttribute('class',['fig','fig-'+p.id,S.mood&&'m-'+S.mood,kid()&&W().cape&&'w-cape'].filter(Boolean).join(' '));dress();
+ $('actor').setAttribute('class',['fig','fig-'+p.id,S.mood&&'m-'+S.mood,kid()&&W().cape&&!on&&'w-cape',trickEnd&&'away'].filter(Boolean).join(' '));dress();
  $('top').innerHTML=kid()&&kid().avatar?`<span id="stars" aria-label="${t('top.stars',{n:W().stars})}">${STAR}${W().stars}</span><button id="ba" data-act="who">${t('top.avatar')}</button><button data-act="menu">${t('top.menu')}</button>`:'';
  if(a){const c=a.palettes[palette().id];return N.bars(!nav&&dark(onPath()?c.zsky:c.back))}
  N.bars(dark(nav||L==='D'||PLAIN.includes(S.scr)&&L!=='B'?v.panel:onPath()?v.sky2:v.flat))}
-function draw(top){if(paused&&S.scr!=='who'&&paused.av!==kid()?.avatar)paused=null;
+function draw(top){if(S.trick)endTrick();setTimeout(ready3d,250);if(paused&&S.scr!=='who'&&paused.av!==kid()?.avatar)paused=null;
  tick(S.scr==='play'&&!S.fb&&!S.tries&&!document.hidden);
- $('app').className=PLAIN.includes(S.scr)?'plain':S.scr==='home'&&!onPath()?'levels':S.scr;
+ $('app').className=PLAIN.includes(S.scr)?'plain '+S.scr:S.scr==='tricks'?'shop tricks':S.scr==='home'&&!onPath()?'levels':S.scr;
  // dots above the keypad leave less room for the figure
  if(S.scr==='play'){const p=S.q[S.i];$('app').classList.toggle('helped',p.m==='w'&&(p.d||S.hint))}
  $('main').innerHTML=(S.scr==='home'||S.scr==='play'?SCR[S.scr]():`<div class="card">${SCR[S.scr]()}</div>`)+(S.ask?`<div id="ask" role="alertdialog" aria-modal="true"><div class="card"><p>${S.ask.text}</p><div class="row"><button class="big y" data-act="no">${t('cancel')}</button><button class="big" data-act="yes">${S.ask.yes}</button></div></div></div>`:'');
- $('actor').removeAttribute('style');$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else backdrop();look();bubble();
+ $('actor').removeAttribute('style');$('bubble').removeAttribute('style');$('bubble').className='';if(onPath())map();else backdrop();look();bubble();clear();
  if(top)scrollTo(0,0);if(S.scr==='explain')$('pri').focus({preventScroll:true})}
+/* 48 px leave a straight side for the tail. On the path the bubble looks for the nearest place and size where it covers no level button and no name. A name of a locked level that is still covered is left out. */
+function clear(){if(!pack()||!onPath())return;const b=$('bubble'),R=e=>e.getBoundingClientRect(),names=[...document.querySelectorAll('#map p')],hit=(a,c)=>Math.max(0,Math.min(a.right,c.right)-Math.max(a.left,c.left))*Math.max(0,Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top));
+ b.style.fontSize=b.style.marginTop=b.style.minHeight='';names.forEach(p=>p.style.visibility='');if(b.classList.contains('up'))return;b.classList.remove('pop');
+ const stops=[...document.querySelectorAll('#map button')].map(R),ps=names.map(R),size=parseFloat(getComputedStyle(b).fontSize);let best;
+ for(const f of[size,14,13,12].filter((f,i)=>!i||f<size)){b.style.fontSize=f+'px';b.style.minHeight=f<size?'48px':'';for(const d of[0,-8,8,-16,16,-24,24,-32,-40]){b.style.marginTop=d+'px';const r=R(b),c=stops.reduce((n,o)=>n+4*hit(r,o),0)+ps.reduce((n,o)=>n+.5*hit(r,o),0)+Math.abs(d)*3+(size-f)*40;if(!best||c<best.c)best={c,f,d}}}
+ b.style.fontSize=best.f+'px';b.style.minHeight=best.f<size?'48px':'';b.style.marginTop=best.d+'px';const r=R(b);document.querySelectorAll('#map button').forEach((e,i)=>{const o=ps[i];if(e.classList.contains('lock')&&o&&hit(r,o)>.12*o.width*o.height)names[i].style.visibility='hidden'})}
 /* Off the path the bubble stands beside the mouth of the figure and its tail points there, whatever the height of the scene.
    It must not cover the buttons at the top, and a cut-off figure may have the mouth lower than the bubble can go: then the tail goes as low as it can. */
 function bubble(){const s=$('scene'),b=$('bubble'),a=$('actor');if(!pack()||onPath()||!s.offsetHeight){b.classList.remove('beside');return}
@@ -221,18 +318,22 @@ function bubble(){const s=$('scene'),b=$('bubble'),a=$('actor');if(!pack()||onPa
  b.classList.add('beside');b.style.top=top+'px';b.style.setProperty('--tail',at(mouth-top)+'px')}
 {const o=new ResizeObserver(bubble);o.observe($('scene'));o.observe($('bubble'))}
 // on a tablet the whole app is scaled up to use the height and width
-function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px')}
+function fit(){const w=innerWidth,cs=getComputedStyle(document.body),h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=Math.min(w,innerHeight)>=580?Math.min(1.8,Math.max(1,Math.min(w/520,h/880))):1,s=document.documentElement.style;s.setProperty('--z',z.toFixed(3));s.setProperty('--vh',h/z+'px');
+ // smaller parts when there is little height left between the system bars
+ const c=document.documentElement.classList;c.toggle('tiny',h<=600);c.toggle('low',h<=740);c.toggle('mid',h<=900)}
 window.lemaInsets=(a,b,c,d)=>{[['t',a],['r',b],['b',c],['l',d]].forEach(([k,v])=>document.documentElement.style.setProperty('--i'+k,v+'px'));fit()};
 addEventListener('resize',fit);
 
 /* ---- round ---- */
-function start(lv){paused=null;spent=since=0;const m=mid();showSec(m,lv);S.m=m;const q=X.buildRound(M(),mode(),lv,set().round);X.prepare(M(),mode(),q[0]);go('play',{m,lv,q});save();talk('start')}
+function start(lv){paused=null;spent=since=0;const m=mid();showSec(m,lv);S.m=m;const q=X.buildRound(M(),mode(),lv,set().round);X.prepare(M(),mode(),q[0]);
+ // a round counts in full for the party unless the child already knows nearly all of it
+ const fresh=q.filter(p=>(M().facts[mode().key(p)]?.b||0)<3).length;go('play',{m,lv,q,whole:!done().includes(lv)||fresh/q.length>=.3});save();talk('start')}
 function next(){clearTimeout(nextT);if(S.demo)return go('parents');
- if(S.i+1>=S.q.length){S.res=X.finish(M(),W(),done(),S.lv,S.q,kindOf(S.lv),itemOpen(kindOf(S.lv)));save();S.scr='end';S.fb='';draw(1);SND.win();return talk(S.res.up?'up':'end','happy')}
+ if(S.i+1>=S.q.length){S.res=X.finish(M(),W(),done(),S.lv,S.q,kindOf(S.lv),itemOpen(kindOf(S.lv)));S.res.pts=S.whole?1:.5;if(G())P().pts+=S.res.pts;save();S.scr='end';S.fb='';draw(1);SND.win();talk(S.res.up?'up':'end','happy');if(S.res.up)celebrate(t('end.up',{n:S.lv+1}),tn('end.stars',S.res.st));return}
  spent=since=0;Object.assign(S,{scr:'play',i:S.i+1,typed:'',tries:0,fb:'',mood:'',tab:0,step:0,hint:false,bad:[]});X.prepare(M(),mode(),S.q[S.i]);draw(1);if(S.q[S.i].sim)talk('sim')}
 function submit(){const p=S.q[S.i];if(S.fb==='ok'||!S.typed||mode().rest?.(p)&&S.typed.length<2)return;const right=+S.typed===mode().answer(p);
  if(!S.tries){tick(false);const ms=Math.min(spent,12e4);X.learn(M(),mode(),p,right,ms);D.count(kid(),doc.device,mid(),mode().type(p),right,ms);p.r=right?'ok':undefined;save()}
- if(right){p.r=S.tries?'bad':'ok';S.fb='ok';draw();SND.ok();talk(S.tries?'ok2':'ok','happy');nextT=setTimeout(next,S.q[S.i+1]?.sim?3500:mode().dots?2800:2000);return}
+ if(right){p.r=S.tries?'bad':'ok';S.fb='ok';draw();SND.ok();talk(S.tries?'ok2':'ok','happy');showOff();nextT=setTimeout(next,S.q[S.i+1]?.sim?3500:mode().dots?3000:S.trick?3000:2000);return}
  SND.no();S.wrong=S.typed;S.bad=[...S.bad,+S.typed];S.typed='';S.tries++;
  if(S.tries<2){S.fb='no';draw();S.fb='';return talk('no','think')}
  p.r='bad';if(S.q.filter(q=>q.sim).length<3)S.q.splice(Math.min(S.i+3,S.q.length),0,mode().similar(p));
@@ -287,7 +388,9 @@ const ACT={
  backup:async()=>{const r=await N.saveFile(`lema-backup-${D.dayKey()}.json`,D.backupText(doc));if(r.ok)say(t('par.backupOk'));else if(r.data!=='cancel')say(t('par.fileBad'))},
  restore:()=>ask(t('par.restoreAsk'),t('par.restoreYes'),async()=>{S.ask=null;if(await restoreFrom())say(t('par.restoreOk'))}),
  restore0:async()=>{if(await restoreFrom())begin()},
- take,get:()=>N.openReleases(),install:()=>N.install(updTell),
+ take,join:()=>{const p=P();if(S.name<0||!due())return;p.m.push({v:S.cand,n:S.name,wear:{}});p.on=p.m.length;p.offer=null;save();go('party',{fresh:true,say:hello()});SND.win()},
+ trick:()=>{const w=W(),id=S.tries0;if(!id||hasTrick(id)||w.stars<TRICK)return;w.stars-=TRICK;P().tr.push(id);S.tpaid=TRICK;save();draw();scrollTo({top:0,behavior:calm?'auto':'smooth'});SND.win();trick(id)},
+ get:()=>N.openReleases(),install:()=>N.install(updTell),
  check:async()=>{updTell('ask');const r=await N.latest(true);if(r.ok)found(r.data);updTell(!r.ok?'offline':update?'':'none')},
 yes:()=>S.ask?.act(),no:()=>{S.ask=null;draw()}};
 function change(k,v){const s=set();
@@ -302,12 +405,12 @@ function change(k,v){const s=set();
  save();noise();draw()}
 /** A tap on an item: an owned one is put on or off, another one is only tried on. */
 function buy(d){const[k,n]=d.split(':'),i=+n,w=W();S.paid=0;
- if(w.own[k]?.includes(i)){S.fit=null;const on=w.wear[k]===i;if(on)delete w.wear[k];else w.wear[k]=i;save();draw();if(!on){SND.ok();talk('wear','happy')}}
+ if(w.own[k]?.includes(i)){S.fit=null;const on=wearOf(k)[k]===i;if(on)delete wearOf(k)[k];else putOn(k,i);save();draw();if(!on){SND.ok();talk('wear','happy')}}
  else{S.fit=S.fit?.k===k&&S.fit.i===i?null:{k,i};SND.key();draw()}
  const e=document.querySelector(`[data-buy="${d}"]`);e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
 /** Takes the item being tried on, as a gift or for stars, and shows what it cost. */
 function take(){const f=fitted(),w=W(),had=w.stars;if(!f||!X.take(w,f.k,f.i,itemOpen(f.k)))return;
- w.wear[f.k.id]=f.i;S.fit=null;S.paid=had-w.stars;save();draw();SND.ok();talk('wear','happy');document.querySelector(`[data-buy="${f.k.id}:${f.i}"]`).focus({preventScroll:true});
+ putOn(f.k.id,f.i);S.fit=null;S.paid=had-w.stars;save();draw();SND.ok();talk('wear','happy');document.querySelector(`[data-buy="${f.k.id}:${f.i}"]`).focus({preventScroll:true});
  if(S.paid)$('stars').insertAdjacentHTML('beforeend',`<em aria-hidden="true">−${S.paid}</em>`),$('stars').classList.add('spent'),setTimeout(()=>document.querySelector('#stars em')?.remove(),2200)}
 // the child can look at more avatars: the chosen one runs in and the screen stays, a round ends only on leaving with another avatar
 function who(id){if(id===kid().avatar)return;kid().avatar=id;save();S.say=hello();S.mood='';draw();noise();SND.key();
@@ -317,7 +420,7 @@ const goto=k=>{if(k!=='parents'&&k!=='pin')adult=false;
  if(k==='parents')return go(doc.pin&&!adult?'pin':'parents');
  if(k==='home')return home();
  if(k==='kids'&&!S.prev)return go('kids',{prev:{}});
- go(k,k==='look'||k==='shop'?{say:pack().lines[lang][k==='look'?'set':'shop'][0]}:{})};
+ if(k==='join'&&!due())return go('party',{say:hello()});if(k==='party'||k==='tricks')return go(k,{say:hello()});go(k,k==='look'||k==='shop'?{say:pack().lines[lang][k==='look'?'set':'shop'][0]}:{})};
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.k)press(d.k);
  else if(d.lv){if(S.scr==='home'&&!open(+d.lv)){SND.no();talk('lock','think')}else start(+d.lv)}
@@ -330,6 +433,10 @@ document.addEventListener('click',e=>{const d=e.target.closest('button')?.datase
  else if(d.buy)buy(d.buy);
  else if(d.look||d.pal){if(d.look)kid().look=d.look;else W().pal=d.pal;save();draw()}
  else if(d.who)who(d.who);
+ else if(d.mate){P().on=+d.mate;save();S.fit=null;S.fresh=false;S.say=hello();SND.key();const y=scrollY;draw();scrollTo(0,y)}
+ else if(d.cand){S.cand=+d.cand;S.name=-1;SND.key();draw(1)}
+ else if(d.name){S.name=+d.name;SND.key();draw()}
+ else if(d.trick){S.tries0=d.trick;S.tpaid=0;draw();scrollTo({top:0,behavior:calm?'auto':'smooth'});trick(d.trick)}
  else if(d.kid){if(d.kid!==doc.current){paused=null;doc.current=d.kid;save()}kid().avatar?home():go('who',{say:hello()});noise()}
  else if(d.per){S.per=d.per;S.col=-1;draw()}
  else if(d.col){S.col=S.col===+d.col?-1:+d.col;draw()}
@@ -337,14 +444,16 @@ document.addEventListener('click',e=>{const d=e.target.closest('button')?.datase
  else if(d.act){const i=d.act.indexOf(':');i<0?ACT[d.act]():ACT[d.act.slice(0,i)](d.act.slice(i+1))}
  else if(d.go)goto(d.go)});
 document.addEventListener('change',e=>{if(e.target.id==='vol'){set().vol=+e.target.value;save();noise();SND.ok()}});
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.id==='name'){if(e.key==='Enter')document.querySelector('[data-act=name],[data-act=rename]').click();return}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(showEnd){if(e.key==='Escape')showEnd();return}if(e.target.id==='name'){if(e.key==='Enter')document.querySelector('[data-act=name],[data-act=rename]').click();return}
  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter'&&S.scr==='play'&&!e.target.closest?.('#top,.head')){e.preventDefault();if(!e.repeat)press('go')}});
 /** The Android back button or gesture. */
-window.lemaBack=()=>{if(S.ask)return ACT.no();
+window.lemaBack=()=>{if(showEnd)return showEnd();if(S.ask)return ACT.no();
  if(S.scr==='home'||S.scr==='hi'&&!doc.current||S.scr==='kids'&&!S.prev||S.scr==='who'&&!kid().avatar)return N.exit();
  if(S.scr==='play'||S.scr==='explain')return S.demo?go('parents'):ACT.quit();
  if(S.scr==='hi')return adult?go('parents'):S.step?go('who',{say:hello()}):goto('menu');
  if(S.scr==='who')return ACT.back();
+ if(S.scr==='join')return S.cand<0?go('party',{say:hello()}):go('join',{say:S.say});
+ if(S.scr==='tricks')return goto('home');
  goto(/stats|look|kids|pin|parents/.test(S.scr)?'menu':'home')};
 
 /* ---- start ---- */

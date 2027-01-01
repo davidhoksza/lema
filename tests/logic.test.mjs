@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const J='../app/src/main/assets/www/js/';
-const [P,D,I,{default:S},K,{default:N}]=await Promise.all(['practice','data','i18n','s50','packs','n100'].map(f=>import(J+f+'.js')));
+const [P,D,I,{default:S},K,{default:N},R,{PARTY}]=await Promise.all(['practice','data','i18n','s50','packs','n100','party','members'].map(f=>import(J+f+'.js')));
 
 test('S50: no number exceeds 50 and a question belongs to its level',()=>{
  for(let lv=0;lv<5;lv++)for(let i=0;i<4000;i++){const p=S.gen(lv,i%2),v=S.val(p);
@@ -71,11 +71,24 @@ test('data: progress saved by version 0.1.1 is kept',()=>{
  assert.equal(Object.keys(d.profiles).length,2);
  for(const[id,p]of Object.entries(a.profiles)){const q=d.profiles[id],m=p.modes.S50,n=q.modes.S50;assert.equal(q.name,p.name);assert.equal(q.look,p.look);assert.equal(q.avatar,m.avatar);assert.deepEqual(q.stats,p.stats);
   for(const k of ['start','facts','acc','pace'])assert.deepEqual(n[k],m[k]);
-  for(const[av,w]of Object.entries(m.worlds)){const{done,...rest}=w;assert.deepEqual(n.done[av],done);assert.deepEqual(q.worlds[av],rest)}
+  for(const[av,w]of Object.entries(m.worlds)){const{done,...rest}=w;assert.deepEqual(n.done[av],done);assert.deepEqual(q.worlds[av],{...rest,party:D.newParty()})}
   assert.ok(!('worlds'in n)&&!('avatar'in n))}
  assert.deepEqual(D.readDoc(JSON.stringify(d)),d);
  // a backup made by the old version can be restored too
  assert.deepEqual(D.restore(D.newDoc(),old).profiles,d.profiles)});
+
+test('data: a world from before the party gets an empty one, a saved party stays',()=>{
+ const d=D.newDoc(),p=d.profiles.x=D.newProfile('Ája');d.current='x';const{party,...old}=D.newWorld(),full={...D.newWorld(),stars:7,party:{pts:31,m:[{v:2,n:4,wear:{cap:1}}],on:1,tr:['flip'],turn:0,offer:[0,1,3]}};
+ p.worlds={punta:{...old,stars:12,own:{cap:[1]},wear:{cap:1}},micka:full,vichra:{...old,party:{pts:3}}};const w=D.readDoc(JSON.stringify(d)).profiles.x.worlds;
+ assert.deepEqual(w.punta,{...old,stars:12,own:{cap:[1]},wear:{cap:1},party:D.newParty()});assert.deepEqual(w.micka,full);assert.deepEqual(w.vichra.party,{...D.newParty(),pts:3})});
+
+test('party: every member has its texts in both languages and colours that change every look',()=>{
+ assert.deepEqual([0,1,2,3].map(R.total),[15,30,45,60]);
+ for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url))),G=PARTY[id];
+  for(const l of ['cs','en']){const T=G.text[l];assert.equal(T.v.length,G.v.length);assert.equal(new Set(T.names.map(n=>n.n)).size,10);assert.ok(T.names.every(n=>n.n&&n.acc&&n.ins));assert.ok(T.title&&T.first&&T.up);
+   for(const m of T.v){assert.ok(m.n&&m.d);for(const[k,c]of Object.entries({hello:1,ok:2,no:1,wear:1})){assert.equal(m.say[k].length,c,`${id} ${l} ${m.n} ${k}`);assert.ok(m.say[k].every(s=>s&&s.length<=Math.max(...Object.values(p.lines[l]).flat().map(x=>x.length))),`${id} ${l} ${m.n} ${k}: longer than any line of the avatar`)}}}
+  for(const[i,svg]of [p.figure,p.styles.ink.figure,p.styles.film.figure].entries())assert.equal(new Set([svg,...G.v.map((_,v)=>R.paint(svg,id,v,i))]).size,G.v.length+1,`${id} style ${i}`);
+  for(const x of R.tricks(id))for(const l of ['cs','en'])assert.ok(I.TEXTS[l]['trick.'+x.id],x.id)}});
 
 test('round: size, no repeats, 70/30, missing numbers at the end',()=>{
  for(const size of [10,12,15])for(let lv=0;lv<5;lv++)for(let i=0;i<150;i++){const r=P.buildRound(D.newMode(),S,lv,size);
@@ -132,7 +145,7 @@ test('texts: Czech and English have the same keys and variables',()=>{
  assert.deepEqual(Object.keys(cs).sort(),Object.keys(en).sort());for(const k in cs)assert.equal(vars(cs[k]),vars(en[k]),k)});
 
 test('texts: every key in use exists',()=>{
- for(const f of ['app.js','s50-ways.js','n100.js','n100-ways.js','draw.js'])for(const m of readFileSync(new URL(J+f,import.meta.url),'utf8').matchAll(/\bt\(\s*'([\w.]+)'\s*[,)]/g))assert.ok(I.TEXTS.cs[m[1]],m[1])});
+ for(const f of ['app.js','party.js','s50-ways.js','n100.js','n100-ways.js','draw.js'])for(const m of readFileSync(new URL(J+f,import.meta.url),'utf8').matchAll(/\bt\(\s*'([\w.]+)'\s*[,)]/g))assert.ok(I.TEXTS.cs[m[1]],m[1])});
 
 test('avatar packages are valid and a broken one is rejected',()=>{
  for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url)));

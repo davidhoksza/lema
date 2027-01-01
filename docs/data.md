@@ -12,6 +12,8 @@ profiles   children by random id
   stats    device → day → mode → question type → [count, right first time, time in ms]
   avatar, section      chosen avatar and the last shown part of the level selection
   worlds   avatar → stars, items, gifts, colours; shared by all modes
+    party              pts rounds towards new members, m members {v who, n name, wear}, on who is playing (0 = the avatar),
+                       tr learnt tricks, turn the last trick shown, offer who can be chosen now
   modes    mode →
     hidden, start      hidden by a parent, starting level
     easy               answers are always picked from options
@@ -25,13 +27,13 @@ profiles   children by random id
 
 1. A new field gets a default value in `newDoc`, `newProfile`, `newMode` or `newWorld`. Older data is completed when it is loaded.
 2. When a meaning or shape changes, increase `SCHEMA` and add a migration to `STEPS`. Never delete an old migration.
-3. Ids of avatars, item kinds and modes and the order of items within a kind never change, they are part of the saved data.
+3. Ids of avatars, item kinds, modes and tricks and the order of items within a kind and of members and names in `js/members.js` never change, they are part of the saved data.
 4. Every format change has a test. `tests/saved-0.1.1.json` was written by the released version 0.1.1.
 
 ## Format versions
 
 - 1: versions 0.1.x, the avatar and its world were stored inside the mode.
-- 2: since 0.2.0, the avatar and worlds belong to the child.
+- 2: since 0.2.0, the avatar and worlds belong to the child. Since 0.6.0 a world also has a party, older worlds get an empty one: rounds from before the update do not count.
 
 ## Future sync
 
