@@ -1,7 +1,7 @@
 /* Rules, colours and tricks of the party. Its members and their lines are in members.js. */
 import {PARTY,mix} from './members.js';
 export {PARTY};
-export const NEED=[15,15,15,15],TRICK=8;
+export const NEED=[5,5,5,5],TRICK=8;
 /** Rounds needed in total before member number i+1 joins. */
 export const total=i=>NEED.slice(0,i+1).reduce((a,b)=>a+b,0);
 /* ---- colours: which colours of a drawing belong together, in the order calm card and comic, ink comic, anime film ---- */

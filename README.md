@@ -11,7 +11,7 @@ It has two modules: **S50**, adding and subtracting up to 50, and **N100**, mult
 - Spaced repetition: wrong and slow questions return more often, mastered ones only after several days.
 - After a second mistake a picture explanation, usually in more than one way, and a similar question a little later.
 - The avatars Punťa, Micka, Vichra and Orbit, each with its own path, stars and 66 items.
-- A party: every 15 rounds a new friend joins, chosen from three and given a name. Each of up to five members has its own nature, lines and clothes.
+- A party: every 5 rounds a new friend joins, chosen from three and given a name. Each of up to five members has its own nature, lines and clothes.
 - Six tricks for stars, played by solid figures after right answers, and a celebration with fireworks for every finished level.
 - Statistics by day, week, month and year, several children on one device, a parents section behind a PIN where a module can be hidden or started at a higher level.
 - Czech (default) and English, four looks (calm card, comic, ink comic, anime film), phones and tablets with Android 8 or newer.

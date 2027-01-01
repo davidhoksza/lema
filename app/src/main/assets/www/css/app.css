@@ -128,7 +128,7 @@ h1 small{display:block;font-size:17px;font-weight:700;line-height:1.3}
 #map button.lock{background:#cfc8c0;color:#5a4d44}#map button svg{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;padding:4px;background:#fff;border:3px solid #2a1c14;border-radius:50%}#map button.lock:hover{scale:1}
 .home #panel{padding:12px 16px 20px}.home .row{margin-top:0}.home .mute{color:var(--onlawn)}
 .lnk{display:block;min-height:44px;margin:0 auto;text-decoration:underline}.home .row+.lnk{margin-top:12px}
-.who .card>[data-act=back]{position:sticky;bottom:calc(10px + var(--ib,0px)/var(--z,1))}
+.who .card>.float{position:sticky;bottom:calc(10px + var(--ib,0px)/var(--z,1))}
 .mod .opt:not(.many){flex-wrap:wrap}.mod .opt>span{flex:1 0 auto}
 .pickers.who svg{height:170px;padding-top:8px;background:var(--sky1)}
 .pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}.pickers.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -200,7 +200,7 @@ input:focus-visible{outline:4px solid var(--tens);outline-offset:1px}
 #ask{position:fixed;inset:0;z-index:9;background:#000a;display:grid;place-items:center;overflow:auto;padding:calc(20px + var(--it,0px)) 20px calc(20px + var(--ib,0px))}#ask .card{width:100%;max-width:420px;background:var(--panel);border-radius:24px;padding:20px}
 .trio{display:flex;justify-content:center;gap:6px;height:150px;margin-bottom:8px;padding-top:8px;border-radius:20px;background:var(--sky1)}.trio svg{height:100%;width:31%}
 .pickers button[data-who] svg .acc{display:none}
-#app .pickers.who.c3 svg{height:130px}.pickers.who .mute{display:block;font-size:13px;line-height:1.2}.pickers.who b{font-size:20px}
+#app .pickers.who.c3 svg{height:130px}#app .pickers.who:not(.c3) svg{height:clamp(66px,calc((var(--vh,900px) - 600px)/2),170px)}.pickers.who .mute{display:block;font-size:13px;line-height:1.2}.pickers.who b{font-size:20px}
 .chart{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:2px solid var(--mute);margin-top:10px}
 .chart button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;line-height:1.2;border-radius:8px 8px 0 0}
 .chart i{width:min(70%,26px);background:var(--tens);border-radius:4px 4px 0 0}.chart [aria-pressed=true]{background:var(--soft)}
@@ -241,7 +241,7 @@ body{--rest:#d8342b}
 .fit{position:sticky;bottom:calc(8px + var(--ib,0px)/var(--z,1));z-index:2;display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:18px;background:var(--panel);border:3px solid var(--btn);box-shadow:0 3px 14px #0004;line-height:1.2}
 .fit>svg{width:70px;height:96px;grid-row:1/3}.fit b{display:block;font-size:18px}.fit .big{margin:0;min-height:46px}.fit .big:disabled{opacity:.45}
 .fit.paid{grid-template-columns:auto 1fr;background:#ffd23b;color:#2a1c14;border-color:#2a1c14;animation:pop .35s both}.fit.paid>svg{grid-row:auto;width:44px;height:44px}.fit.paid b,.fit.paid span{font-size:19px}
-.fit .big{padding:0 8px;font-size:18px;white-space:nowrap}.wares button{scroll-margin:70px 0 170px}
+.fit .big{padding:0 8px;font-size:18px;white-space:nowrap}.wares button{scroll-margin:70px 0 calc(178px + var(--ib,0px)/var(--z,1))}
 .wares .fitting{border-style:dashed}
 #stars{position:relative}#stars.spent{animation:spent .9s}#stars em{position:absolute;right:4px;top:100%;font-style:normal;font-weight:800;font-size:24px;color:#c3271f;background:#fff;border-radius:12px;padding:0 8px;animation:paid 2.2s forwards}
 @keyframes spent{25%{transform:scale(1.25)}50%{transform:scale(.95)}}@keyframes paid{0%{opacity:0;transform:translateY(-14px)}15%,75%{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
@@ -373,3 +373,7 @@ body.R.home{background:var(--near)}
 /* yellow is only for what waits for the child */
 #top #ba,.R #top #ba{background:#fff}.T #top #ba{background:#fff6e0}.F #top #ba{border-color:#fff}
 .big.w{background:#fff;color:#2a1c14;box-shadow:0 5px 0 #b9aea4}.T .big.w{background:#fff6e0;box-shadow:-3px 4px 0 #140f12}.F .big.w{box-shadow:none}
+#top .new{position:relative}#top button.new{background:#ffd23b}#top .new::after{content:"";position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:#d8342b;border:3px solid #fff}
+/* choosing the avatar: four of them and the button fit on one screen */
+:where(.low) #app.who{grid-template-rows:minmax(126px,1fr) auto}:where(.low) .R #app.who{grid-template-rows:minmax(126px,1fr) auto}:where(.low) #app.who .mute{display:none}:where(.low) #app .pickers.who:not(.c3) svg{height:clamp(66px,calc((var(--vh) - 420px)/2),150px)}:where(.low) .pickers.who button{padding:5px}:where(.low) .pickers.who svg{margin-bottom:2px}:where(.low) #app.who .pickers{margin-bottom:10px}
+:where(.low) .B #app.who #actor{height:190px;bottom:-102px}:where(.low) .D #app.who #actor{height:190px;bottom:-86px}:where(.low) .D.tall #app.who #actor{height:270px;bottom:-162px}:where(.low) .R #app.who #actor{height:220px;bottom:-98px}:where(.low) .R.tall #app.who #actor{height:400px;bottom:-300px}:where(.low) .R #app.who .fr{display:none}

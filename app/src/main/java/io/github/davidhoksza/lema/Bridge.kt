@@ -55,19 +55,15 @@ class Bridge(private val activity: MainActivity) {
     @JavascriptInterface fun openReleases() = activity.open(Uri.parse("$REPO/releases/latest"))
 
     /**
-     * Asks GitHub for the latest release at most once a day and returns the remembered answer in between.
-     * With [now] it always asks and an answer is only what GitHub has just said.
+     * Asks GitHub for the latest release. Without a connection it returns the remembered answer,
+     * with [now] an answer is only what GitHub has just said.
      */
     @JavascriptInterface
     fun latestVersion(id: String, now: Boolean) {
-        val time = System.currentTimeMillis()
         val known = prefs.getString("latest", null)
-        if (!now && time - prefs.getLong("asked", 0) in 0 until DAY && prefs.contains("apk")) {
-            return activity.result(id, known != null, known)
-        }
         Thread {
             val answer = try {
-                askGitHub(time)
+                askGitHub()
             } catch (_: Exception) {
                 null
             } ?: known.takeIf { !now }
@@ -75,7 +71,7 @@ class Bridge(private val activity: MainActivity) {
         }.start()
     }
 
-    private fun askGitHub(time: Long): String? {
+    private fun askGitHub(): String? {
         val c = URL(LATEST).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 10_000
@@ -90,7 +86,7 @@ class Bridge(private val activity: MainActivity) {
             // a release without an APK is still being built, offer it next time
                 ?: return prefs.getString("latest", null) ?: BuildConfig.VERSION_NAME
             val tag = release.getString("tag_name")
-            prefs.edit().putLong("asked", time).putString("latest", tag).putString("apk", apk).apply()
+            prefs.edit().putString("latest", tag).putString("apk", apk).apply()
             return tag
         } finally {
             c.disconnect()
@@ -114,7 +110,6 @@ class Bridge(private val activity: MainActivity) {
     }
 
     private companion object {
-        const val DAY = 86_400_000L
         const val REPO = "https://github.com/davidhoksza/lema"
         const val LATEST = "https://api.github.com/repos/davidhoksza/lema/releases/latest"
     }
