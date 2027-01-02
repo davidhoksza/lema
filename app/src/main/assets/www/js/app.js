@@ -34,18 +34,18 @@ const enabled=()=>{const on=packs.filter(p=>!set().off.includes(p.id));return on
 const pack=()=>enabled().find(p=>p.id===kid()?.avatar)||enabled()[0];
 /* every avatar has its own completed levels, stars, items and colours; stars and items are shared by all modes */
 const W=()=>kid().worlds[pack().id]??=D.newWorld(),done=m=>M(m).done[pack().id]??=[];
-/* ---- party: member 0 is the original avatar and keeps its clothes in W().wear, the others have their own; things for the sky are shared ---- */
+/* ---- party: member 0 is the original avatar and keeps its clothes in W().wear, the others have their own; the sky shows what the member who is playing has there ---- */
 const SKIN={T:1,F:2};
 /* an avatar from a file has no members to choose from, so it stays alone */
 const P=()=>W().party,G=()=>Object.hasOwn(PARTY,pack().id)&&PARTY[pack().id],team=()=>G().text[lang],who0=()=>kid()?.avatar&&G()?P().on:0;
 const nature=j=>{const v=P().m[j-1].v;return{...G().v[v],...team().v[v]}},nameOf=j=>j?team().names[P().m[j-1].n].n:pick2(pack().name),caseOf=(j,k)=>j?esc(team().names[P().m[j-1].n][k]):form(pack(),k);
 const mates=()=>G()?[0,...P().m.map((_,i)=>i+1)]:[0],isSky=k=>pack().kinds.find(x=>x.id===k)?.layer==='sky';
-const wearOf=(k,j=who0())=>j&&!isSky(k)?P().m[j-1].wear:W().wear;
-const worn=j=>{const o={};for(const k of pack().kinds){const i=wearOf(k.id,j)[k.id];if(i!==undefined)o[k.id]=i}return o};
-/** Who in the party has the item on, or -1. */
-const holder=(k,i)=>isSky(k)?(W().wear[k]===i?who0():-1):mates().findIndex(j=>wearOf(k,j)[k]===i);
-/** An item can be worn by one member only, so putting it on takes it off the others. */
-const putOn=(k,i)=>{for(const j of mates())if(wearOf(k,j)[k]===i)delete wearOf(k,j)[k];wearOf(k)[k]=i};
+const wearOf=(j=who0())=>j?P().m[j-1].wear:W().wear;
+const worn=j=>{const o={};for(const k of pack().kinds){const i=wearOf(j)[k.id];if(i!==undefined)o[k.id]=i}return o};
+/** Who in the party has the item on, or -1. Of a thing for the sky only the one who is playing counts, more members may have the same. */
+const holder=(k,i)=>isSky(k)?(wearOf()[k]===i?who0():-1):mates().findIndex(j=>wearOf(j)[k]===i);
+/** Clothes can be worn by one member only, so putting them on takes them off the others. */
+const putOn=(k,i)=>{if(!isSky(k))for(const j of mates())if(wearOf(j)[k]===i)delete wearOf(j)[k];wearOf()[k]=i};
 const full=()=>!G()||P().m.length>=NEED.length,due=()=>!full()&&P().pts>=total(P().m.length);
 const ahead=()=>{const n=P().m.length,need=NEED[n],got=Math.max(0,Math.min(need,P().pts-total(n-1)));return{need,got,left:need-got,pc:Math.round(got/need*100)}};
 const skinned=(p,x,v,a=art(p)||p)=>figure(p,x,v<0?a:{...a,figure:paint(a.figure,p.id,v,art(p)?SKIN[look1()]:0)});
@@ -56,7 +56,7 @@ const OWN_LINES={cs:/jsem|bych|plášť|zbroj|Kočka/,en:/\b(I am|I'm|I was|I wo
 const linesOf=k=>{const all=pack().lines[lang][k],j=who0();if(!j)return all;const own=nature(j).say[k]||[];if(k==='up')return[team().up];
  const rest=k==='hello'||k==='wear'?[]:all.filter(s=>!OWN_LINES[lang].test(s));return[...own,...own,...rest].length?[...own,...own,...rest]:all};
 /** All members wear the same kind of item: returns the kind. */
-const matched=()=>G()&&P().m.length?pack().kinds.find(k=>k.layer!=='sky'&&mates().every(j=>wearOf(k.id,j)[k.id]!==undefined)):undefined;
+const matched=()=>G()&&P().m.length?pack().kinds.find(k=>k.layer!=='sky'&&mates().every(j=>wearOf(j)[k.id]!==undefined)):undefined;
 const form=(p,k)=>esc(p.forms?.[lang]?.[k]??pick2(p.name));
 const palette=()=>pack().palettes.find(p=>p.id===(kid()&&W().pal))||pack().palettes[0];
 const levels=()=>mode().levels.length,front=()=>X.frontier(done(),M().start,levels()),open=i=>X.isOpen(done(),M().start,levels(),i);
@@ -406,7 +406,7 @@ function change(k,v){const s=set();
  save();noise();draw()}
 /** A tap on an item: an owned one is put on or off, another one is only tried on. */
 function buy(d){const[k,n]=d.split(':'),i=+n,w=W();S.paid=0;
- if(w.own[k]?.includes(i)){S.fit=null;const on=wearOf(k)[k]===i;if(on)delete wearOf(k)[k];else putOn(k,i);save();draw();if(!on){SND.ok();talk('wear','happy')}}
+ if(w.own[k]?.includes(i)){S.fit=null;const on=wearOf()[k]===i;if(on)delete wearOf()[k];else putOn(k,i);save();draw();if(!on){SND.ok();talk('wear','happy')}}
  else{S.fit=S.fit?.k===k&&S.fit.i===i?null:{k,i};SND.key();draw()}
  const e=document.querySelector(`[data-buy="${d}"]`);e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
 /** Takes the item being tried on, as a gift or for stars, and shows what it cost. */

@@ -82,6 +82,14 @@ test('data: a world from before the party gets an empty one, a saved party stays
  p.worlds={punta:{...old,stars:12,own:{cap:[1]},wear:{cap:1}},micka:full,vichra:{...old,party:{pts:3}}};const w=D.readDoc(JSON.stringify(d)).profiles.x.worlds;
  assert.deepEqual(w.punta,{...old,stars:12,own:{cap:[1]},wear:{cap:1},party:D.newParty()});assert.deepEqual(w.micka,full);assert.deepEqual(w.vichra.party,{...D.newParty(),pts:3})});
 
+test('data: the sky the party shared before 0.6.2 stays with every member',()=>{
+ const d=D.newDoc(),p=d.profiles.x=D.newProfile('Ája'),world=(wear,...m)=>({...D.newWorld(),wear,party:{...D.newParty(),m:m.map((wear,v)=>({v,n:v,wear}))}});d.schema=2;d.current='x';
+ p.worlds={punta:world({cap:1,bal:3},{cap:2},{}),orbit:world({},{}),vichra:world({band:1},{})};const r=D.readDoc(JSON.stringify(d)),w=r.profiles.x.worlds,skies=a=>w[a].party.m.map(m=>m.wear);
+ assert.equal(r.schema,3);assert.deepEqual(w.punta.wear,{cap:1,bal:3});assert.deepEqual(skies('punta'),[{cap:2,bal:3},{bal:3}]);assert.deepEqual(skies('orbit'),[{}]);assert.deepEqual(skies('vichra'),[{}]);
+ for(const[a,k]of [['punta','bal'],['micka','sky'],['orbit','pl']])assert.equal(JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${a}.lema`,import.meta.url))).kinds.find(x=>x.layer==='sky').id,k);
+ // a later choice of one member is not overwritten
+ w.punta.party.m[0].wear.bal=5;assert.deepEqual(D.readDoc(JSON.stringify(r)).profiles.x.worlds.punta.party.m.map(m=>m.wear.bal),[5,3])});
+
 test('party: every member has its texts in both languages and colours that change every look',()=>{
  assert.deepEqual([0,1,2,3].map(R.total),[5,10,15,20]);
  for(const id of ['punta','micka','vichra','orbit']){const p=JSON.parse(readFileSync(new URL(`../app/src/main/assets/www/avatars/${id}.lema`,import.meta.url))),G=PARTY[id];

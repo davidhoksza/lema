@@ -1,6 +1,6 @@
 /* Saved data. One JSON document for the whole device, docs/data.md describes it and the rules for changes.
    Statistics counters are kept per device so that a future sync can simply add them up. */
-export const SCHEMA=2;
+export const SCHEMA=3;
 export const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
 const settings=()=>({lang:'cs',snd:true,music:false,vol:.7,round:10,updates:true,off:[]});
 export const newDoc=()=>({schema:SCHEMA,device:uid(),settings:settings(),pin:null,current:'',profiles:{}});
@@ -20,7 +20,11 @@ const STEPS={
  1(d){for(const p of Object.values(d.profiles)){if(!obj(p))continue;p.worlds=obj(p.worlds)?p.worlds:{};
   for(const m of Object.values(obj(p.modes)?p.modes:{})){if(!obj(m))continue;p.avatar||=m.avatar||'';m.done={};
    for(const[a,w]of Object.entries(obj(m.worlds)?m.worlds:{})){if(!obj(w))continue;const{done,...rest}=w;m.done[a]=Array.isArray(done)?done:[];p.worlds[a]??=rest}
-   delete m.avatar;delete m.worlds}}}};
+   delete m.avatar;delete m.worlds}}},
+ // 0.6.2: every member has its own thing in the sky, until then the whole party shared the one of the avatar
+ 2(d){const SKY={punta:'bal',micka:'sky',orbit:'pl'};for(const p of Object.values(d.profiles))for(const[a,k]of Object.entries(SKY)){
+  const w=obj(p)&&obj(p.worlds)?p.worlds[a]:null,i=obj(w)&&obj(w.wear)?w.wear[k]:undefined,m=obj(w)&&obj(w.party)?w.party.m:null;
+  if(i!==undefined&&Array.isArray(m))for(const x of m)if(obj(x))(x.wear=obj(x.wear)?x.wear:{})[k]=i}}};
 /** Reads saved text. Returns null if it is not LEMA data; rejects a newer version so as not to damage it. */
 export function readDoc(text){
  let d;try{d=JSON.parse(text)}catch{return null}

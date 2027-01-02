@@ -34,6 +34,7 @@ profiles   children by random id
 
 - 1: versions 0.1.x, the avatar and its world were stored inside the mode.
 - 2: since 0.2.0, the avatar and worlds belong to the child. Since 0.6.0 a world also has a party, older worlds get an empty one: rounds from before the update do not count.
+- 3: since 0.6.2, every member of the party has its own thing in the sky (`wear` of the member). Until then the whole party shared the one of the avatar, so all its members start with that one.
 
 ## Future sync
 
